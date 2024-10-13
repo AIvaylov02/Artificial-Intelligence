@@ -45,20 +45,20 @@ namespace _01._Uninformed_search___Frog_Puzzle
                 switch (movesGenerated)
                 {
                     case 0:
-                        nextState = MoveEmptyLeafTwoSpacesToTheRight();
-                        //nextState = MoveEmptyLeaf(false, 2);
+                        //nextState = MoveEmptyLeafTwoSpacesToTheRight();
+                        nextState = MoveEmptyLeaf(false, 2);
                         break;
                     case 1:
-                        nextState = MoveEmptyLeafOneSpaceToTheRight();
-                        //nextState = MoveEmptyLeaf(false, 1);
+                        //nextState = MoveEmptyLeafOneSpaceToTheRight();
+                        nextState = MoveEmptyLeaf(false, 1);
                         break;
                     case 2:
-                        nextState = MoveEmptyLeafOneSpaceToTheLeft();
-                        //nextState = MoveEmptyLeaf(true, 1);
+                        //nextState = MoveEmptyLeafOneSpaceToTheLeft();
+                        nextState = MoveEmptyLeaf(true, 1);
                         break;
                     case 3:
-                        nextState = MoveEmptyLeafTwoSpacesToTheLeft();
-                        //nextState = MoveEmptyLeaf(true, 2);
+                        //nextState = MoveEmptyLeafTwoSpacesToTheLeft();
+                        nextState = MoveEmptyLeaf(true, 2);
                         break;
                 }
 
@@ -96,7 +96,8 @@ namespace _01._Uninformed_search___Frog_Puzzle
             int frogsCount = (totalPlayingFields - 1) / 2;
             if (state[frogsCount] != EMPTY_LEAF)
                 return false;
-            for (int i = 0; i < frogsCount; i++)
+            // An idea is to perform the checks from the middle and not from the edges of the board as ('_' in the middle is 0(1) always) and during mid-states no same frogs can be adjacent to one another! 
+            for (int i = frogsCount - 1; i >= 0; i--)
             {
                 if (state[i] != FROG_TRAVELLING_LEFT)
                     return false;

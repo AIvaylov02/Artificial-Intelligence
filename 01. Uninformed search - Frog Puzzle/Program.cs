@@ -3,13 +3,14 @@ using System.Diagnostics;
 
 //FrogGame game = BuildStartState();
 //Stopwatch stopwatch = Stopwatch.StartNew();
-// Console.WriteLine(game.PrintSolution());
+//Console.WriteLine(game.PrintSolution());
 //stopwatch.Stop();
 //Console.WriteLine(stopwatch.ElapsedMilliseconds);
 
 decimal time = 0;
+const int TESTS_TO_RUN = 100;
 
-for (int i = 0; i < 20; i++)
+for (int i = 0; i < TESTS_TO_RUN; i++)
 {
     Stopwatch stopwatch = Stopwatch.StartNew();
     FrogGame game = new FrogGame(20);
@@ -17,7 +18,7 @@ for (int i = 0; i < 20; i++)
     stopwatch.Stop();
     time += stopwatch.ElapsedMilliseconds;
 }
-Console.WriteLine(time / 20); // this should be optimised more!
+Console.WriteLine(time / TESTS_TO_RUN); // this should be optimised more!
 
 // Note - the solution should run below 1 second for N = 20 - currently it is ~1.251
 
