@@ -1,5 +1,4 @@
-﻿
-using System.Text;
+﻿using System.Text;
 
 namespace _01._Uninformed_search___Frog_Puzzle
 {
@@ -35,7 +34,8 @@ namespace _01._Uninformed_search___Frog_Puzzle
             return state;
         }
 
-        // Each GameStates knows which children states it has generated as to so as to know if it can be of any more use to the program! (If no descendant finds a solution, than current state is useless)
+        // Each GameStates knows which children states it has generated as to so as to know if it can be of any more use to the program!
+        // (If no descendant finds a solution, then current state is useless, so we should remove it from the current stack)
         public GameState? GenerateNextMove()
         {
             GameState? nextState = null;
@@ -45,19 +45,15 @@ namespace _01._Uninformed_search___Frog_Puzzle
                 switch (movesGenerated)
                 {
                     case 0:
-                        //nextState = MoveEmptyLeafTwoSpacesToTheRight();
                         nextState = MoveEmptyLeaf(false, 2);
                         break;
                     case 1:
-                        //nextState = MoveEmptyLeafOneSpaceToTheRight();
                         nextState = MoveEmptyLeaf(false, 1);
                         break;
                     case 2:
-                        //nextState = MoveEmptyLeafOneSpaceToTheLeft();
                         nextState = MoveEmptyLeaf(true, 1);
                         break;
                     case 3:
-                        //nextState = MoveEmptyLeafTwoSpacesToTheLeft();
                         nextState = MoveEmptyLeaf(true, 2);
                         break;
                 }
