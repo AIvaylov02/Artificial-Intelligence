@@ -66,25 +66,25 @@ namespace _01._Uninformed_search___Frog_Puzzle
             return nextState;
         }
 
-        public GameState? MoveEmptyLeafOneSpaceToTheLeft()
-        {
-            return MoveEmptyLeaf(true, 1);
-        }
+        //public GameState? MoveEmptyLeafOneSpaceToTheLeft()
+        //{
+        //    return MoveEmptyLeaf(true, 1);
+        //}
 
-        public GameState? MoveEmptyLeafTwoSpacesToTheLeft()
-        {
-            return MoveEmptyLeaf(true, 2);
-        }
+        //public GameState? MoveEmptyLeafTwoSpacesToTheLeft()
+        //{
+        //    return MoveEmptyLeaf(true, 2);
+        //}
 
-        public GameState? MoveEmptyLeafOneSpaceToTheRight()
-        {
-            return MoveEmptyLeaf(false, 1);
-        }
+        //public GameState? MoveEmptyLeafOneSpaceToTheRight()
+        //{
+        //    return MoveEmptyLeaf(false, 1);
+        //}
 
-        public GameState? MoveEmptyLeafTwoSpacesToTheRight()
-        {
-            return MoveEmptyLeaf(false, 2);
-        }
+        //public GameState? MoveEmptyLeafTwoSpacesToTheRight()
+        //{
+        //    return MoveEmptyLeaf(false, 2);
+        //}
 
         public bool IsGoalAchieved()
         {
