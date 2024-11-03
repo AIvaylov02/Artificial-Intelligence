@@ -1,14 +1,18 @@
 ﻿using _01._Uninformed_search___Frog_Puzzle;
-//using System.Diagnostics;
+//
+using System.Diagnostics;
 
 FrogGame game = BuildStartState();
-//Stopwatch stopwatch = Stopwatch.StartNew();
-Console.WriteLine(game.PrintStackSolution());
+Stopwatch stopwatch = Stopwatch.StartNew();
+string solution = game.PrintStackSolution();
+stopwatch.Stop();
+Console.WriteLine(solution);
 //game = BuildStartState();
 //Console.WriteLine(game.PrintRecursiveSolution());
-//stopwatch.Stop();
-//Console.WriteLine(stopwatch.ElapsedMilliseconds);
 
+Console.WriteLine($"Elapsed time: {(decimal)stopwatch.ElapsedMilliseconds / 1000} seconds");
+
+// Да разгледам дебъг решим как да махна
 
 
 //decimal time = 0;
