@@ -47,16 +47,13 @@ namespace _02._Informed_search___N_puzzle
             return new Board(plainBoard, emptyTileStartRow, emptyTileStartCol);
         }
 
-        public string SolveBoard(ref int neededTurns)
+        public string SolveBoardWithAStar(ref int neededTurns)
         {
             if (!board.IsBoardSolvable(rowsCount))
                 return UNSOLVABLE_BOARD;
 
             HashSet<Board> visited = new HashSet<Board>();
 
-            
-
-            // A*
             Board? solution = null;
 
             // The pqueue picks items with priority = path + heuristic
@@ -90,16 +87,16 @@ namespace _02._Informed_search___N_puzzle
 
         private void GenerateChildren(Board current, PriorityQueue<Board, int> unexpandedNodes)
         {
-            Board? newBoard = current.MoveEmptyTileDown();
+            Board? newBoard = current.MoveEmptyTileDown(goalEmptyTileRow, goalEmptyTileCol);
             AddChildToUnexpandedNodes(newBoard, unexpandedNodes);
 
-            newBoard = current.MoveEmptyTileUp();
+            newBoard = current.MoveEmptyTileUp(goalEmptyTileRow, goalEmptyTileCol);
             AddChildToUnexpandedNodes(newBoard, unexpandedNodes);
 
-            newBoard = current.MoveEmptyTileLeft();
+            newBoard = current.MoveEmptyTileLeft(goalEmptyTileRow, goalEmptyTileCol);
             AddChildToUnexpandedNodes(newBoard, unexpandedNodes);
 
-            newBoard = current.MoveEmptyTileRight();
+            newBoard = current.MoveEmptyTileRight(goalEmptyTileRow, goalEmptyTileCol);
             AddChildToUnexpandedNodes(newBoard, unexpandedNodes);
         }
 

@@ -11,7 +11,7 @@ namespace _02._Informed_search___N_puzzle
         public const string MOVE_DOWN = "down";
         
 
-        public Board(int[,] plainBoard, int emptyTileRow, int emptyTileCol, int distanceToConfig = 0, string? moveFromPreviousBoard = null, Board? parent = null)
+        public Board(int[,] plainBoard, int emptyTileRow, int emptyTileCol, int distanceToConfig = 0, string? moveFromPreviousBoard = null, Board? parent = null, int? newHeuristic = null)
         {
             this.plainBoard = plainBoard;
             this.emptyTileRow = emptyTileRow;
@@ -20,9 +20,12 @@ namespace _02._Informed_search___N_puzzle
             heuristicValue = NOT_CALCULATED_YET;
             this.distanceToConfig = distanceToConfig;
             this.parentBoard = parent;
+
+            if (newHeuristic is not null)
+                heuristicValue = (int)newHeuristic; // this is a possible optimization
         }
 
-        public Board? MoveEmptyTileLeft()
+        public Board? MoveEmptyTileLeft(int emptyTileGoalRow, int emptyTileGoalCol)
         {
             if (emptyTileCol == 0)
                 return null; // impossible board
@@ -30,37 +33,53 @@ namespace _02._Informed_search___N_puzzle
             // return the new Board - copy the board, change a tile
             int[,] newBoard = CopyBoard();
             SwapValues(newBoard, emptyTileRow, emptyTileCol, emptyTileRow, emptyTileCol - 1);
-            return new Board(newBoard, emptyTileRow, emptyTileCol - 1, distanceToConfig + 1, MOVE_RIGHT, this); // since we move the empty tile left, the number goes the opposite!
+
+            int oldPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow, emptyTileCol - 1], emptyTileRow, emptyTileCol - 1, emptyTileGoalRow, emptyTileGoalCol);
+            int newPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow, emptyTileCol - 1], emptyTileRow, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
+            int newBoardHeuristic = CalculateHeuristicValue(emptyTileGoalRow, emptyTileGoalCol) - oldPointHeuristic + newPointHeuristic;
+            return new Board(newBoard, emptyTileRow, emptyTileCol - 1, distanceToConfig + 1, MOVE_RIGHT, this, newBoardHeuristic); // since we move the empty tile left, the number goes the opposite!
         }
 
-        public Board? MoveEmptyTileRight()
+        public Board? MoveEmptyTileRight(int emptyTileGoalRow, int emptyTileGoalCol)
         {
             if (emptyTileCol == plainBoard.GetLength(1) - 1)
                 return null;
 
             int[,] newBoard = CopyBoard();
             SwapValues(newBoard, emptyTileRow, emptyTileCol, emptyTileRow, emptyTileCol + 1);
-            return new Board(newBoard, emptyTileRow, emptyTileCol + 1, distanceToConfig + 1, MOVE_LEFT, this);
+
+            int oldPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow, emptyTileCol + 1], emptyTileRow, emptyTileCol + 1, emptyTileGoalRow, emptyTileGoalCol);
+            int newPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow, emptyTileCol + 1], emptyTileRow, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
+            int newBoardHeuristic = CalculateHeuristicValue(emptyTileGoalRow, emptyTileGoalCol) - oldPointHeuristic + newPointHeuristic;
+            return new Board(newBoard, emptyTileRow, emptyTileCol + 1, distanceToConfig + 1, MOVE_LEFT, this, newBoardHeuristic);
         }
 
-        public Board? MoveEmptyTileDown()
+        public Board? MoveEmptyTileDown(int emptyTileGoalRow, int emptyTileGoalCol)
         {
             if (emptyTileRow == plainBoard.GetLength(0) - 1)
                 return null;
 
             int[,] newBoard = CopyBoard();
             SwapValues(newBoard, emptyTileRow, emptyTileCol, emptyTileRow + 1, emptyTileCol);
-            return new Board(newBoard, emptyTileRow + 1, emptyTileCol, distanceToConfig + 1, MOVE_UP, this);
+
+            int oldPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow + 1, emptyTileCol], emptyTileRow + 1, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
+            int newPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow + 1, emptyTileCol], emptyTileRow, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
+            int newBoardHeuristic = CalculateHeuristicValue(emptyTileGoalRow, emptyTileGoalCol) - oldPointHeuristic + newPointHeuristic;
+            return new Board(newBoard, emptyTileRow + 1, emptyTileCol, distanceToConfig + 1, MOVE_UP, this, newBoardHeuristic);
         }
 
-        public Board? MoveEmptyTileUp()
+        public Board? MoveEmptyTileUp(int emptyTileGoalRow, int emptyTileGoalCol)
         {
             if (emptyTileRow == 0)
                 return null;
 
             int[,] newBoard = CopyBoard();
             SwapValues(newBoard, emptyTileRow, emptyTileCol, emptyTileRow - 1, emptyTileCol);
-            return new Board(newBoard, emptyTileRow - 1, emptyTileCol, distanceToConfig + 1, MOVE_DOWN, this);
+
+            int oldPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow - 1, emptyTileCol], emptyTileRow - 1, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
+            int newPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow - 1, emptyTileCol], emptyTileRow, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
+            int newBoardHeuristic = CalculateHeuristicValue(emptyTileGoalRow, emptyTileGoalCol) - oldPointHeuristic + newPointHeuristic;
+            return new Board(newBoard, emptyTileRow - 1, emptyTileCol, distanceToConfig + 1, MOVE_DOWN, this, newBoardHeuristic);
         }
 
         public int DistanceToConfig
