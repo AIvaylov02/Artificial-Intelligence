@@ -47,6 +47,66 @@ namespace _02._Informed_search___N_puzzle
             return new Board(plainBoard, emptyTileStartRow, emptyTileStartCol);
         }
 
+        public string SolveBoardWithIDAStar(ref int neededTurns)
+        {
+            if (!board.IsBoardSolvable(rowsCount))
+                return UNSOLVABLE_BOARD;
+
+            int threshhold = board.CalculateHeuristicValue(goalEmptyTileRow, goalEmptyTileCol);
+            Stack<string> moves = new Stack<string>();
+
+            while (true)
+            {
+                int nextMinThreshHold = int.MaxValue;
+                bool solutionWasFound = SolveBoardWithIDAStarPrivetly(board, ref nextMinThreshHold, threshhold, moves);
+                if (solutionWasFound)
+                    break;
+                else
+                    threshhold = nextMinThreshHold;
+            }
+
+            neededTurns = moves.Count;
+            return string.Join(Environment.NewLine, moves);
+        }
+
+        private bool SolveBoardWithIDAStarPrivetly(Board board, ref int nextMinThreshHold, int threshHold, Stack<string> moves)
+        {
+            if (board is null)
+                return false;
+
+            if (board.IsGoalAchieved(goalEmptyTileRow, goalEmptyTileCol))
+            {
+                board.ExtractPathToCurrentBoard(moves);
+                return true;
+            }
+
+            if (board.CalculateConfigValue(goalEmptyTileRow, goalEmptyTileCol) > threshHold)
+            {
+                if (nextMinThreshHold > board.CalculateConfigValue(goalEmptyTileRow, goalEmptyTileCol))
+                    nextMinThreshHold = board.CalculateConfigValue(goalEmptyTileRow, goalEmptyTileCol);
+                return false;
+            }
+
+            Board? newBoard = board.MoveEmptyTileDown(goalEmptyTileRow, goalEmptyTileCol);
+            bool result = SolveBoardWithIDAStarPrivetly(newBoard, ref nextMinThreshHold, threshHold, moves);
+            if (result)
+                return result;
+
+            newBoard = board.MoveEmptyTileUp(goalEmptyTileRow, goalEmptyTileCol);
+            result = SolveBoardWithIDAStarPrivetly(newBoard, ref nextMinThreshHold, threshHold, moves);
+            if (result)
+                return result;
+
+            newBoard = board.MoveEmptyTileLeft(goalEmptyTileRow, goalEmptyTileCol);
+            result = SolveBoardWithIDAStarPrivetly(newBoard, ref nextMinThreshHold, threshHold, moves);
+            if (result)
+                return result;
+
+            newBoard = board.MoveEmptyTileRight(goalEmptyTileRow, goalEmptyTileCol);
+            result = SolveBoardWithIDAStarPrivetly(newBoard, ref nextMinThreshHold, threshHold, moves);
+            return result;
+        }
+
         public string SolveBoardWithAStar(ref int neededTurns)
         {
             if (!board.IsBoardSolvable(rowsCount))

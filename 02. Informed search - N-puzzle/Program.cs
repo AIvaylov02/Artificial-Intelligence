@@ -6,6 +6,7 @@ int neededTurns = 0;
 //Stopwatch sw = new Stopwatch();
 //sw.Start();
 string result = solver.SolveBoardWithAStar(ref neededTurns);
+//string result = solver.SolveBoardWithIDAStar(ref neededTurns);
 //sw.Stop();
 if (result != PuzzleSolver.UNSOLVABLE_BOARD)
     Console.WriteLine(neededTurns);
