@@ -132,21 +132,20 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\path.cpp" />
     <ClCompile Include="src\point.cpp" />
-    <ClCompile Include="src\selections\ellitism_selection.cpp" />
     <ClCompile Include="src\selections\rank_selection.cpp" />
     <ClCompile Include="src\selections\roulette_selection.cpp" />
-    <ClCompile Include="src\selections\tournament_selection.cpp" />
+    <ClCompile Include="src\selections\selection.cpp" />
+    <ClCompile Include="src\selections\truncation_selection.cpp" />
     <ClCompile Include="src\town.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="headers\crossover.h" />
     <ClInclude Include="headers\path.h" />
     <ClInclude Include="headers\point.h" />
-    <ClInclude Include="headers\selections\ellitism_selection.h" />
     <ClInclude Include="headers\selections\rank_selection.h" />
     <ClInclude Include="headers\selections\roulette_selection.h" />
     <ClInclude Include="headers\selections\selection.h" />
-    <ClInclude Include="headers\selections\tournament_selection.h" />
+    <ClInclude Include="headers\selections\truncation_selection.h" />
     <ClInclude Include="headers\town.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -8,7 +8,8 @@
 #include <algorithm>
 #include <chrono>
 #include "../headers/selections/roulette_selection.h"
-//#include <filesystem>
+#include "../headers/selections/rank_selection.h"
+#include "../headers/selections/truncation_selection.h"
 
 static const int MAX_ALLOWED_CITIES = 100;
 bool isNumber(std::string input);
@@ -16,35 +17,92 @@ int getLinesOfFile(std::ifstream& inputFile);
 void convertToLower(std::string& input);
 void generateRandomCoordinates(std::string& input, std::vector<Point*>& places, int& pathLen);
 int generateTownsFromFile(std::string& input, std::vector<Point*>& places, int& pathLen);
-void generatePermutations(std::vector<int>& barePath, int startIndexOfPermutation, std::vector<std::pair<double, Path>>& costs);
-void generateInitialPopulation(int pathLen, std::vector<std::pair<double, Path>>& costs);
+void generatePermutations(std::vector<int>& barePath, int startIndexOfPermutation, std::vector<std::pair<size_t, Path>>& costs);
+void generateInitialPopulation(int pathLen, std::vector<std::pair<size_t, Path>>& costs);
 
-void truncatePopulation(std::vector<std::pair<double, Path>>& costs, int pathsToRemain)
+void truncatePopulation(std::vector<std::pair<size_t, Path>>& costs, int pathsToRemain)
 {
 	// will remove the 'size - pathsToRemain' worst elements from the collection
-	costs.erase(costs.begin() + pathsToRemain, costs.begin() + costs.size() - 1);
+	static const int BAD_HABITANTS_TO_LIVE = 15;
+	costs.erase(costs.begin() + pathsToRemain, costs.begin() + costs.size() - 1 - BAD_HABITANTS_TO_LIVE);
 }
-void performEvolutionRound(std::vector<std::pair<double, Path>>& costs, Selection* selection)
+
+void mutatePopulation(std::vector<std::pair<size_t, Path>>& costs, int pathLen, int currentTurn)
+{
+	static const int MUTATION_MAX_PROB_PERC = 40;
+	static const int MUTATION_MIN_PROB_PERC = 10;
+	// will cycle from 50 to 10
+	
+	currentTurn %= MUTATION_MAX_PROB_PERC / MUTATION_MIN_PROB_PERC;
+	
+	int mutationProbability = MUTATION_MAX_PROB_PERC - currentTurn * MUTATION_MIN_PROB_PERC;
+	for (int i = 0; i < costs.size(); i++)
+	{
+		// roll to see if a path is to be mutated
+		bool willMutate = (rand() % 100) < mutationProbability;
+		if (willMutate)
+		{
+			int firstMutationIndex = rand() % pathLen;
+			int secondMutationIndex = rand() % pathLen;
+			if (firstMutationIndex == secondMutationIndex)
+			{
+				secondMutationIndex = (secondMutationIndex + 4) % pathLen;
+				if (secondMutationIndex < firstMutationIndex)
+					std::swap(firstMutationIndex, secondMutationIndex);
+			}
+				
+
+			costs[i].second.mutate(firstMutationIndex, secondMutationIndex); // redefine mutate
+			costs[i].first = costs[i].second.eval();
+		}
+	}
+}
+
+void performEvolutionRound(std::vector<std::pair<size_t, Path>>& costs, Selection* selection, int evolutionRound)
 {
 	std::vector<std::pair<int, int>> pairs; // <indexOfParentAInCostArray, indexOfParentBInCostArray>
 	selection->chooseIndividuals(costs, pairs);
 
 	// CROSSOVER
 	std::vector<Path> children;
+	/*if (evolutionRound % 2 == 0)
+	{
+		for (auto& pair : pairs)
+		{
+			Crossover::TwoPointCrossover(costs[pair.first].second, costs[pair.second].second, children, evolutionRound);
+		}
+	}
+	else
+	{
+		for (auto& pair : pairs)
+		{
+			Crossover::OnePointCrossover(costs[pair.first].second, costs[pair.second].second, children, evolutionRound);
+		}
+	}*/
+
 	for (auto& pair : pairs)
 	{
-		// create the children
-		Crossover::OnePointCrossover(costs[pair.first].second, costs[pair.second].second, children);
+		Crossover::TwoPointCrossover(costs[pair.first].second, costs[pair.second].second, children, evolutionRound);
 	}
+
 	while (!children.empty())
 	{
 		// add them to the costs and pathsArr
 		Path child = children[children.size() - 1];
 		children.pop_back();
-		std::pair<double, Path> costIndexPair(child.eval(), child);
+		std::pair<int, Path> costIndexPair(child.eval(), child);
 		costs.push_back(costIndexPair);
 	}
 
+	// save the first 5 - try to mutate others
+	static const int BEST_PATHS_TO_SAVE = 5;
+	std::vector<std::pair<size_t, Path>> bestPaths;
+	for (int i = 0; i < BEST_PATHS_TO_SAVE; i++)
+		bestPaths.push_back(costs[i]);
+
+	mutatePopulation(costs, costs[0].second.length(), evolutionRound);
+	for (int i = 0; i < BEST_PATHS_TO_SAVE; i++)
+		costs.push_back(bestPaths[i]);
 	std::make_heap(costs.begin(), costs.end()); // sort them in a heap <cost, index of path in the pathsArr>
 	std::sort_heap(costs.begin(), costs.end());
 	truncatePopulation(costs, costs.size() / 2);
@@ -74,41 +132,28 @@ int main()
 
 	auto start = std::chrono::high_resolution_clock::now();
 	
-	std::vector<std::pair<double, Path>> costs; // heap of pairs, ordered by cost, initial index
+	std::vector<std::pair<size_t, Path>> costs; // heap of pairs, ordered by cost, initial index
 	generateInitialPopulation(pathLen, costs);
 	std::cout << costs[0].first << '\n';
 	
 	
-	Selection* selection = new RouletteSelection(); // CHANGE SELECTION METHOD HERE
-	const int TOTAL_POPULATIONS = 10;
-	for (int i = 1; i < TOTAL_POPULATIONS; i++)
+	//Selection* selection = new RouletteSelection(); // CHANGE SELECTION METHOD HERE
+	//Selection* selection = new RankSelection(); // CHANGE SELECTION METHOD HERE
+	Selection* selection = new TruncationSelection(50, 20);
+	const int POPULATIONS_CYCLES_TO_CREATE = 10;
+	int anneallingRange = 0;
+	for (int i = 1; i < POPULATIONS_CYCLES_TO_CREATE; i++)
 	{
-		performEvolutionRound(costs, selection);
+		performEvolutionRound(costs, selection, anneallingRange);
+		//std::cout << costs[0].first << costs[0].second.toString();
 		std::cout << costs[0].first << '\n';
+		anneallingRange++;
 	}
 
 	std::cout << '\n';
 	std::cout << costs[0].second.toString();
 	std::cout << costs[0].first;
 
-
-	//stop = std::chrono::high_resolution_clock::now();
-	//duration = std::chrono::duration_cast<std::chrono::milliseconds>(stop - start);
-
-	//std::cout << "Sorted in" << duration.count() / MILLISECONDS_IN_SECOND << "seconds\n";
-
-	/*for (int i = 0; i < 10; i++)
-	{
-		std::cout << costs[i].first << ' ' << pathsArr[costs[i].second].toString() << '\n';
-	}
-	int index = 0;
-	std::cout << '\n';
-	for (auto& x : costs)
-	{
-		std::cout << x.first << ' ' << pathsArr[x.second].toString() << '\n';
-		if (++index == 10)
-			break;
-	}*/
 
 	for (int i = 0; i < pathLen; i++)
 	{
@@ -121,16 +166,16 @@ int main()
 
 
 
-void generatePermutations(std::vector<int>& barePath, int startIndexOfPermutation, std::vector<std::pair<double, Path>>& costs) {
-	static const int MAX_PERMUTATIONS = 200'000;
+void generatePermutations(std::vector<int>& barePath, int startIndexOfPermutation, std::vector<std::pair<size_t, Path>>& costs) {
+	static const int MAX_PERMUTATIONS = 25'000;
 	if (costs.size() == MAX_PERMUTATIONS) // check for adding itself is too much
 		return;
 
 	int size = barePath.size();
 	if (startIndexOfPermutation == size) {
 		Path path(barePath);
-		double cost = path.eval();
-		std::pair<double, Path> toAdd(cost, path);
+		size_t cost = path.eval();
+		std::pair<int, Path> toAdd(cost, path);
 		costs.push_back(toAdd);
 		return;
 	}
@@ -256,13 +301,109 @@ int generateTownsFromFile(std::string& input, std::vector<Point*>& places, int& 
 	return 0;
 }
 
-void generateInitialPopulation(int pathLen, std::vector<std::pair<double, Path>>& costs)
+void generateInitialSubPopulation(int pathLen, std::vector<std::pair<size_t, Path>>& costs, int initialStepFromPlacesArray)
 {
 	std::vector<int> firstPath(pathLen);
-	for (int i = 0; i < pathLen; i++)
-		firstPath[i] = i;
+	if (initialStepFromPlacesArray == 1)
+	{
+		for (int i = 0; i < pathLen; i += initialStepFromPlacesArray)
+			firstPath[i] = i;
+	}
+	else
+	{
+		if (initialStepFromPlacesArray == 2) 
+		{
+			int placeToStartEvenGroup = (pathLen + initialStepFromPlacesArray - 1) / initialStepFromPlacesArray;
+			for (int i = 0; i < pathLen; i++)
+			{
+				// idea is to get to know the placement index of each of the numbers - they are in 1..N and are guaranteed without gaps, so we either have
+				// equal odds or evens or odd = even + 1
+
+				// to get the placement index of the even, we have to (getSize + 1) / 2 - size 5 + 1 / 6 tells us index 3 is the firstEvenIndex
+
+				if ((i + 1) % 2 == 1) // if it is odd, directly place it
+					firstPath[i / initialStepFromPlacesArray] = i;
+				else
+					firstPath[placeToStartEvenGroup + i / initialStepFromPlacesArray] = i; // place the even after the midpoint and takeinto account the shrinking needed as they should be condensed
+
+			}
+			std::vector<int> copy(firstPath); // reverse the odds/evens
+			for (int i = 0; i < pathLen; i++)
+				firstPath[i] = copy[pathLen - i - 1];
+
+		}
+		else if (initialStepFromPlacesArray == 3)
+		{
+			int remainderOneGroupStart = (pathLen + initialStepFromPlacesArray - 1) / initialStepFromPlacesArray;
+			int remainderTwoGroupStart = (2 * pathLen + initialStepFromPlacesArray - 1) / initialStepFromPlacesArray;
+			// another idea is to use a put index and just 3 for cycles
+
+			for (int i = 0; i < pathLen; i++)
+			{
+				switch ((i + 1) % 3)
+				{
+				case 1:
+					firstPath[i / initialStepFromPlacesArray] = i;
+					break;
+				case 2:
+					firstPath[remainderOneGroupStart + i / initialStepFromPlacesArray] = i;
+					break;
+				default:
+					firstPath[remainderTwoGroupStart + i / initialStepFromPlacesArray] = i;
+					break;
+				}
+			}
+		}
+		else
+		{
+			// initialStepFromPlacesArray == 5
+
+			int remainderOneGroupStart = (pathLen + initialStepFromPlacesArray - 1) / initialStepFromPlacesArray;
+			int remainderTwoGroupStart = (2 * pathLen + initialStepFromPlacesArray - 1) / initialStepFromPlacesArray;
+			int remainderThreeGroupStart = (3 * pathLen + initialStepFromPlacesArray - 1) / initialStepFromPlacesArray;
+			int remainderFourGroupStart = (4 * pathLen + initialStepFromPlacesArray - 1) / initialStepFromPlacesArray;
+			// the formula could be generalized maybe
+
+
+			for (int i = 0; i < pathLen; i++)
+			{
+				switch ((i + 1) % 5)
+				{
+				case 1:
+					firstPath[i / initialStepFromPlacesArray] = i;
+					break;
+				case 2:
+					firstPath[remainderOneGroupStart + i / initialStepFromPlacesArray] = i;
+					break;
+				case 3:
+					firstPath[remainderTwoGroupStart + i / initialStepFromPlacesArray] = i;
+					break;
+				case 4:
+					firstPath[remainderThreeGroupStart + i / initialStepFromPlacesArray] = i;
+					break;
+				default:
+					firstPath[remainderFourGroupStart + i / initialStepFromPlacesArray] = i;
+					break;
+				}
+			}
+
+			std::vector<int> copy(firstPath); // reverse the 5ths
+			for (int i = 0; i < pathLen; i++)
+				firstPath[i] = copy[pathLen - i - 1];
+		}
+	}
+	
 	// generate permutations on this path
 	generatePermutations(firstPath, 0, costs);
+	
+}
+
+void generateInitialPopulation(int pathLen, std::vector<std::pair<size_t, Path>>& costs)
+{
+	generateInitialSubPopulation(pathLen, costs, 1);
+	generateInitialSubPopulation(pathLen, costs, 2);
+	generateInitialSubPopulation(pathLen, costs, 3);
+	generateInitialSubPopulation(pathLen, costs, 5);
 	std::make_heap(costs.begin(), costs.end()); // sort them in a heap <cost, index of path in the pathsArr>
 	std::sort_heap(costs.begin(), costs.end());
 }

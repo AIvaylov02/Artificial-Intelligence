@@ -33,20 +33,20 @@
     <ClCompile Include="src\path.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\selections\ellitism_selection.cpp">
-      <Filter>Source Files\Selections</Filter>
-    </ClCompile>
     <ClCompile Include="src\selections\rank_selection.cpp">
       <Filter>Source Files\Selections</Filter>
     </ClCompile>
     <ClCompile Include="src\selections\roulette_selection.cpp">
       <Filter>Source Files\Selections</Filter>
     </ClCompile>
-    <ClCompile Include="src\selections\tournament_selection.cpp">
+    <ClCompile Include="src\selections\truncation_selection.cpp">
       <Filter>Source Files\Selections</Filter>
     </ClCompile>
     <ClCompile Include="src\crossover.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\selections\selection.cpp">
+      <Filter>Source Files\Selections</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -59,9 +59,6 @@
     <ClInclude Include="headers\path.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="headers\selections\ellitism_selection.h">
-      <Filter>Header Files\Selections</Filter>
-    </ClInclude>
     <ClInclude Include="headers\selections\rank_selection.h">
       <Filter>Header Files\Selections</Filter>
     </ClInclude>
@@ -71,7 +68,7 @@
     <ClInclude Include="headers\selections\selection.h">
       <Filter>Header Files\Selections</Filter>
     </ClInclude>
-    <ClInclude Include="headers\selections\tournament_selection.h">
+    <ClInclude Include="headers\selections\truncation_selection.h">
       <Filter>Header Files\Selections</Filter>
     </ClInclude>
     <ClInclude Include="headers\crossover.h">

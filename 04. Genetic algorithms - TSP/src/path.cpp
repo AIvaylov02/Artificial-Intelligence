@@ -1,4 +1,5 @@
 #include "../headers/path.h"
+#include <iostream>
 
 std::vector<Point*> Path::places; // If not defined will break - cpp static in class means it will use a static member, but doesn't allocate memory
 
@@ -8,7 +9,7 @@ Path::Path(const std::vector<int>& path)
 	townIndexes.shrink_to_fit();
 }
 
-double Path::eval() const
+size_t Path::eval() const
 {
 	// Will traverse the whole path by going over the indexes and referring to the towns array, which has the coordinates
 	int size = townIndexes.size();
@@ -18,7 +19,7 @@ double Path::eval() const
 		int secondTownIndex = townIndexes[i + 1];
 		cost += places[firstTownIndex]->getDistanceToOther(*places[secondTownIndex]);
 	}
-	return cost;
+	return (size_t)cost;
 }
 
 int Path::length() const
@@ -69,38 +70,43 @@ std::string Path::toString() const
 	return result;
 }
 
-void Path::copyAndFillRemainderFromOtherPath(const Path& other, int crossPoint, std::vector<Path>& children) const
+void Path::performOnePointCrossover(const Path& other, int crossPoint, std::vector<Path>& children) const
+{
+	// onePoint crossover is a two-point with fixed first point - the start of the genes array
+	performTwoPointCrossover(other, 0, crossPoint, children);
+}
+
+void Path::performTwoPointCrossover(const Path& other, int savedGenesStartPoint, int secondMoveableGenesStartPoint, std::vector<Path>& children) const
 {
 	Path child(*this);
 	// hash_set of contained for the firstChild
 	int pathLen = child.length();
 	std::unordered_set<int> containedGenesInChild(pathLen);
 
-	int putIndex = 0;
-	while (putIndex <= crossPoint)
+	int putIndex = savedGenesStartPoint;
+	while (putIndex < secondMoveableGenesStartPoint) // crosspoint is offset with index 1 because we count from 0 and not from 1
 	{
 		containedGenesInChild.insert(child.townIndexes[putIndex]);
 		putIndex++;
 	}
 
-	int getIndex = crossPoint + 1;
-	while (putIndex != pathLen)
+	int getIndex = secondMoveableGenesStartPoint; // since we count from 0, it isn't crosspoint + 1
+	while (putIndex != savedGenesStartPoint)
 	{
 		if (getIndex == pathLen)
 			getIndex = 0;
-		if (containedGenesInChild.find(other.townIndexes[getIndex]) != containedGenesInChild.end()) // the number of the secondGene is not present in the first
+		if (containedGenesInChild.find(other.townIndexes[getIndex]) == containedGenesInChild.end()) // the number of the secondGene is not present in the first
 		{
-			child.townIndexes[putIndex++] = other.townIndexes[getIndex];
+			child.townIndexes[putIndex] = other.townIndexes[getIndex];
 			containedGenesInChild.insert(other.townIndexes[getIndex]);
+			putIndex = (putIndex + 1) % pathLen; // will increment putIndex and return it back to the start if it goes to the end
 		}
 		getIndex++;
 	}
 	children.push_back(child);
 }
 
-void Path::performOnePointCrossover(const Path& other, int crossPoint, std::vector<Path>& children) const
+void Path::mutate(int firstPointForSwap, int secondPointForSwap)
 {
-	copyAndFillRemainderFromOtherPath(other, crossPoint, children);
-	Path otherInvokableCopy(other); // otherwise bad encapsulation
-	otherInvokableCopy.copyAndFillRemainderFromOtherPath(*this, crossPoint, children);
+	std::swap(townIndexes[firstPointForSwap], townIndexes[secondPointForSwap]);
 }

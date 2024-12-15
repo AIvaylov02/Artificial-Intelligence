@@ -1,15 +1,15 @@
 #include "../../headers/selections/roulette_selection.h"
 
-void RouletteSelection::chooseIndividuals(const std::vector<std::pair<double, Path>>& costs, std::vector<std::pair<int,int>>& chosen) const
+void RouletteSelection::chooseIndividualsStrategy(const std::vector<std::pair<size_t, Path>>& costs, std::vector<std::pair<int,int>>& chosen) const
 {
 	int size = costs.size();
-	double totalSum = 0;
+	size_t totalSum = 0;
 	for (int i = 0; i < size; i++) 
 		totalSum += costs[i].first;
 
 	std::vector<double> probabilities(size); // probabilities for each parent
 	for (int i = 0; i < size; i++)
-		probabilities[i] = costs[i].first / totalSum;
+		probabilities[i] = (double)costs[i].first / totalSum;
 
 	std::vector<double> cdf(size); // probabilities set in the intervals manner
 	cdf[0] = probabilities[0];
