@@ -2,6 +2,8 @@
 
 int main()
 {
+	srand((unsigned int)time(nullptr)); // will set a unique seed for the rand() function, to enable randomization on equal boards
+
 	bool humanIsFirst = true;
 	std::cout << "Choose if you want to play [f]irst or [s]econd. First is set by default.\n";
 	char playerInput;
@@ -18,6 +20,21 @@ int main()
 		humanMarking = 'O';
 		machineMarking = 'X';
 	}
+
+	//Board board(humanMarking, machineMarking, humanIsFirst);
+	//board.playTurn(0, 0); // X		XX_
+	//board.playTurn(1, 0); // O		OO_
+	//board.playTurn(0, 1); // X		___
+	//board.playTurn(1, 1); // O
+
+	//board.printBoard();
+	//board.playTurn();
+	//board.printBoard();
+	//return 0;
+	////board.playTurn(2, 0); // X
+	//board.gameHasEnded();
+	//board.updateFinishedGameMoveHeuristic(bestMove);
+	//std::cout << bestMove.value; // -13108
 
 	Board board(humanMarking, machineMarking, humanIsFirst);
 	std::cout << "You will play Tic-Tac-Toe vs 'advanced' AI. On each of your turns you will be prompted to enter 2 numbers - row and col, ranging from [0,2].\nGood luck!\n\n";

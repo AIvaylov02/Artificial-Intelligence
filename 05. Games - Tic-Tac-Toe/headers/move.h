@@ -1,8 +1,20 @@
 #pragma once
+#include <vector>
+#include <limits.h>
 
-struct Move
+class Move
 {
+public:
+	Move(bool searchForGreaterMin);
+
+	void considerMove(short value, short row, short col);
+	void terminateMoveSet(short value);
+
+	std::pair <short, short> pickBest();
+	short getValue() const;
+
+private:
 	short value;
-	short row = -1; // have default invalid values
-	short col = -1;
+	bool searchForGreaterMin;
+	std::vector<std::pair<short, short>> bestMoves;
 };
