@@ -48,6 +48,15 @@
     <ClCompile Include="src\selections\selection.cpp">
       <Filter>Source Files\Selections</Filter>
     </ClCompile>
+    <ClCompile Include="src\mutator.cpp">
+      <Filter>Source Files\Selections</Filter>
+    </ClCompile>
+    <ClCompile Include="src\genetic_functions.cpp">
+      <Filter>Source Files\Selections</Filter>
+    </ClCompile>
+    <ClCompile Include="src\helper_functions.cpp">
+      <Filter>Source Files\Selections</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="headers\point.h">
@@ -73,6 +82,15 @@
     </ClInclude>
     <ClInclude Include="headers\crossover.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="headers\mutator.h">
+      <Filter>Header Files\Selections</Filter>
+    </ClInclude>
+    <ClInclude Include="headers\genetic_functions.h">
+      <Filter>Header Files\Selections</Filter>
+    </ClInclude>
+    <ClInclude Include="headers\helper_functions.h">
+      <Filter>Header Files\Selections</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

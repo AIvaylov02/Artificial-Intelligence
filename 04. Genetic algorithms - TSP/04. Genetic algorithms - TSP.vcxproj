@@ -129,7 +129,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\crossover.cpp" />
+    <ClCompile Include="src\genetic_functions.cpp" />
+    <ClCompile Include="src\helper_functions.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\mutator.cpp" />
     <ClCompile Include="src\path.cpp" />
     <ClCompile Include="src\point.cpp" />
     <ClCompile Include="src\selections\rank_selection.cpp" />
@@ -140,6 +143,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="headers\crossover.h" />
+    <ClInclude Include="headers\genetic_functions.h" />
+    <ClInclude Include="headers\helper_functions.h" />
+    <ClInclude Include="headers\mutator.h" />
     <ClInclude Include="headers\path.h" />
     <ClInclude Include="headers\point.h" />
     <ClInclude Include="headers\selections\rank_selection.h" />

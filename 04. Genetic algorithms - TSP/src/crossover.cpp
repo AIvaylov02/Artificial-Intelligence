@@ -26,8 +26,9 @@ void Crossover::TwoPointCrossover(const Path& first, const Path& second, std::ve
 {
 	static const int GET_MID = 2;
 	int middle = first.length() / GET_MID;
+	crossOverTurn %= first.length();
 	int firstCrossPoint = middle - crossOverTurn / 2;
-	int secondCrossPoint = (middle + crossOverTurn / 2) + 1; // each population cycle, two new genes will get fixed
+	int secondCrossPoint = middle + crossOverTurn / 2; // each population cycle, two new genes will get fixed
 	if (crossOverTurn % 2 == 0)
 		secondCrossPoint++;
 	else
@@ -37,12 +38,6 @@ void Crossover::TwoPointCrossover(const Path& first, const Path& second, std::ve
 		secondCrossPoint = first.length() - 1;
 	if (firstCrossPoint < 0)
 		firstCrossPoint = 0;
-	if (secondCrossPoint == first.length() - 1 && firstCrossPoint == 0)
-	{
-		crossOverTurn = 2;
-		firstCrossPoint = middle - crossOverTurn / 2;
-		secondCrossPoint = (middle + crossOverTurn / 2) + 1;
-	}
 
 	first.performTwoPointCrossover(second, firstCrossPoint, secondCrossPoint, children);
 	second.performTwoPointCrossover(first, firstCrossPoint, secondCrossPoint, children);

@@ -1,5 +1,4 @@
 #include "../headers/path.h"
-#include <iostream>
 
 std::vector<Point*> Path::places; // If not defined will break - cpp static in class means it will use a static member, but doesn't allocate memory
 
@@ -58,6 +57,19 @@ bool Path::operator<(const Path& other) const noexcept
 	return compareToPath(other) == -1;
 }
 
+std::string Path::toIndexes() const
+{
+	std::string result = "";
+	int size = townIndexes.size();
+	for (int i = 0; i < size - 1; i++)
+	{
+		
+		result += std::to_string(townIndexes[i]) + " -> ";
+	}
+	result += std::to_string(townIndexes[size - 1]) + "\n";
+	return result;
+}
+
 std::string Path::toString() const
 {
 	std::string result = "";
@@ -106,7 +118,46 @@ void Path::performTwoPointCrossover(const Path& other, int savedGenesStartPoint,
 	children.push_back(child);
 }
 
-void Path::mutate(int firstPointForSwap, int secondPointForSwap)
+void Path::mutateBySwitchingSingleTown(int firstPointForSwap, int secondPointForSwap)
 {
 	std::swap(townIndexes[firstPointForSwap], townIndexes[secondPointForSwap]);
+}
+
+void Path::mutateByPermutatingInnerSpace(int intervalStartPoint, int pointAfterIntervalEnd)
+{
+	if (pointAfterIntervalEnd < intervalStartPoint)
+		std::swap(pointAfterIntervalEnd, intervalStartPoint);
+
+	int intervalLen = pointAfterIntervalEnd - intervalStartPoint;
+	std::vector<int> indexesToPermutate(intervalLen);
+	for (int i = 0; intervalStartPoint + i < pointAfterIntervalEnd; i++)
+		indexesToPermutate[i] = townIndexes[intervalStartPoint + i];
+	int putIndex = intervalStartPoint;
+	for (int i = 0; i < intervalLen; i += 2) // scramble them by evens and odd indexes
+	{
+		townIndexes[putIndex++] = indexesToPermutate[i];
+	}
+	for (int i = 1; i < intervalLen; i += 2) // scramble them by evens and odd indexes
+	{
+		townIndexes[putIndex++] = indexesToPermutate[i];
+	}
+
+}
+void Path::mutateByReversingOtherParts(int firstPointOfIntervalForKeeping, int afterSecondPointOfIntervalForKeeping)
+{
+	mutateByReversingCenter(0, firstPointOfIntervalForKeeping);
+	mutateByReversingCenter(afterSecondPointOfIntervalForKeeping, townIndexes.size());
+}
+
+void Path::mutateByReversingCenter(int firstPointOfIntervalForMovement, int afterSecondPointOfIntervalForMovement)
+{
+	int diff = afterSecondPointOfIntervalForMovement - firstPointOfIntervalForMovement;
+	for (int i = 0; i < diff / 2; i++)
+	{
+		std::swap(townIndexes[i + firstPointOfIntervalForMovement], townIndexes[afterSecondPointOfIntervalForMovement - 1 - i]);
+	}
+}
+void Path::mutateBySwappingOtherParts(int firstPointOfIntervalForKeeping, int afterSecondPointOfIntervalForKeeping)
+{
+
 }
