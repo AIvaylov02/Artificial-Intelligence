@@ -3,7 +3,7 @@
 #include <iostream>
 #include "move.h"
 
-static class Bot;
+class Move;
 
 class Board
 {
@@ -24,10 +24,12 @@ public:
 		ONGOING_GAME
 	};
 	
+	static short calculateFutureWinningPotential(const Board& boardAfterMove);
+
 	// cycles between player (prompts for input row,col) and bot (minimax)
 	bool isMovePossible(int row, int col) const;
 	void playTurn();
-	
+
 	GameState gameHasEnded();
 
 	void printBoard() const;
@@ -40,6 +42,7 @@ public:
 
 	bool playTurn(int row, int col);
 private:
+
 	std::vector<std::vector<char>> board;
 	GameState gameState;
 
@@ -49,6 +52,10 @@ private:
 	bool humanOnTurn;
 	unsigned short turn;
 	
+	static short calculateFutureWinningPotentialByRows(const Board& boardAfterMove);
+	static short calculateFutureWinningPotentialByColumns(const Board& boardAfterMove);
+	static short calculateFutureWinningPotentialByDiagonals(const Board& boardAfterMove);
+
 	//bool playTurn(int row, int col);
 
 	bool doesParticipantWin(bool checkForHuman = true) const;
@@ -58,7 +65,7 @@ private:
 
 	void printEndRow() const;
 	void promptHumanToEnterCoordinates(short& row, short& col) const;
-	
+
 	// delegates the AI work to BOT class
 	std::pair<short, short> generateBotTurn();
 };
@@ -71,6 +78,9 @@ public:
 
 	// Invokes MiniMax algorithm
 	static std::pair<short, short> generateBotTurn(Board& board);
+
+	// Gets the best possible move for the bot made by human on the current board (Evaluates human's worst possible move - used in tiebrakers between equal bot moves)
+	static short reverseMiniMax(const Board& board);
 
 private:
 	static void updateFinishedGameMoveHeuristic(Move& bestMove, Board::GameState gameState, short turn);

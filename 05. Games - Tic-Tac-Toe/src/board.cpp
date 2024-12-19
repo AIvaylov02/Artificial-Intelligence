@@ -31,6 +31,14 @@ Board::Board(const Board& other, short row, short col, short symbolToPlace)
 	gameState = gameHasEnded(); // let the state figure itself
 }
 
+short Board::calculateFutureWinningPotential(const Board& boardAfterMove)
+{
+	short possibleWinScenarios = 0 + calculateFutureWinningPotentialByRows(boardAfterMove);
+	possibleWinScenarios += calculateFutureWinningPotentialByColumns(boardAfterMove);
+	possibleWinScenarios += calculateFutureWinningPotentialByDiagonals(boardAfterMove);
+	return possibleWinScenarios;
+}
+
 bool Board::isMovePossible(int row, int col) const
 {
 	if (row >= BOARD_SIZE || row < 0 || col >= BOARD_SIZE || col < 0) // outside of borders
@@ -60,18 +68,18 @@ void Board::playTurn()
 
 Board::GameState Board::gameHasEnded()
 {
-	if (gameState != GameState::ONGOING_GAME)
+	if (gameState != ONGOING_GAME)
 		return gameState; // the game has already ended, no need to check again
 
 	if (turn < MINIMUM_TURNS_NEEDED_FOR_WIN)
-		return GameState::ONGOING_GAME;
+		return ONGOING_GAME;
 
 	if (doesParticipantWin())
-		gameState = GameState::PLAYER_WINS;
+		gameState = PLAYER_WINS;
 	else if (doesParticipantWin(false))
-		gameState = GameState::BOT_WINS;
+		gameState = BOT_WINS;
 	else if (turn == MAXIMUM_GAME_TURNS) // the board is filled, stop the game
-		gameState = GameState::DRAW;
+		gameState = DRAW;
 	// else ongoing
 
 	return gameState;
@@ -113,13 +121,13 @@ void Board::printGameResult() const
 {
 	switch (gameState)
 	{
-	case Board::DRAW:
+	case DRAW:
 		std::cout << "The game concluded with a draw between contestants!\n";
 		break;
-	case Board::PLAYER_WINS:
+	case PLAYER_WINS:
 		std::cout << "The player has won within " << turn << " turns. Congratulations!\n";
 		break;
-	case Board::BOT_WINS:
+	case BOT_WINS:
 		std::cout << "The BOT has won within " << turn << " turns. Better luck next time!\n";
 		break;
 	default:
@@ -144,8 +152,64 @@ short Board::getTurn() const
 
 
 
+short Board::calculateFutureWinningPotentialByRows(const Board& boardAfterMove)
+{
+	char symbolToEvade = boardAfterMove.humanSymbol;
+	short possibleWins = 0;
 
+	for (short row = 0; row < BOARD_SIZE; row++)
+	{
+		for (short col = 0; col < BOARD_SIZE; col++)
+		{
+			if (boardAfterMove.board[row][col] == symbolToEvade) // if a symbol on the row is the human symbol, skip row
+				break;
+			if (col == BOARD_SIZE - 1) // if none human symbols have been seen, then this row is potentially winnable
+				possibleWins++; // this is an admissable heuristic since most of the time if the places are even, then it is not winnable, it is drawable
+		}
+	}
+	return possibleWins;
+}
 
+short Board::calculateFutureWinningPotentialByColumns(const Board& boardAfterMove)
+{
+	char symbolToEvade = boardAfterMove.humanSymbol;
+	short possibleWins = 0;
+
+	for (short col = 0; col < BOARD_SIZE; col++)
+	{
+		for (short row = 0; row < BOARD_SIZE; row++)
+		{
+			if (boardAfterMove.board[row][col] == symbolToEvade)
+				break;
+			if (row == BOARD_SIZE - 1)
+				possibleWins++;
+		}
+	}
+	return possibleWins;
+}
+
+short Board::calculateFutureWinningPotentialByDiagonals(const Board& boardAfterMove)
+{
+	char symbolToEvade = boardAfterMove.humanSymbol;
+	short possibleWins = 0;
+	for (short row = 0; row < BOARD_SIZE; row++)
+	{
+		if (boardAfterMove.board[row][row] == symbolToEvade)
+			break;
+		if (row == Board::BOARD_SIZE - 1)
+			possibleWins++;
+	}
+
+	for (short col = 0; col < BOARD_SIZE; col++)
+	{
+		if (boardAfterMove.board[BOARD_SIZE - 1 - col][col] == symbolToEvade)
+			break;
+		if (col == Board::BOARD_SIZE - 1)
+			possibleWins++;
+	}
+
+	return possibleWins;
+}
 
 bool Board::playTurn(int row, int col)
 {

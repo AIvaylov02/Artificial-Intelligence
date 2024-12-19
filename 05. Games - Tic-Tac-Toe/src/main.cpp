@@ -22,10 +22,18 @@ int main()
 	}
 
 	//Board board(humanMarking, machineMarking, humanIsFirst);
-	//board.playTurn(0, 0); // X		XX_
-	//board.playTurn(1, 0); // O		OO_
-	//board.playTurn(0, 1); // X		___
-	//board.playTurn(1, 1); // O
+	//board.playTurn(1, 1); // O		X__
+	//board.playTurn(0, 0); // X		OOX
+	//board.playTurn(1, 0); // O		X_O
+	//board.playTurn(1, 2); // X
+	//board.playTurn(2, 2); // O
+	//board.playTurn(2, 0); // X
+
+	////// TODO CHECK THE HEURISTIC
+	//board.printBoard();
+	//board.playTurn();
+	//board.printBoard();
+	//return 0;
 
 	//board.printBoard();
 	//board.playTurn();
