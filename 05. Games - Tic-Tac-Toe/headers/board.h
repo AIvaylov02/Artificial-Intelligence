@@ -37,7 +37,6 @@ public:
 	char getHumanSymbol() const;
 	char getMachineSymbol() const;
 	short getTurn() const;
-	bool playTurn(int row, int col); // REMOVE FROM HERE
 
 private:
 
@@ -50,7 +49,7 @@ private:
 	bool humanOnTurn;
 	unsigned short turn;
 
-	//bool playTurn(int row, int col);
+	bool playTurn(int row, int col);
 
 	bool doesParticipantWin(bool checkForHuman = true) const;
 	bool doesParticipantWinByRow(char contestantSymbol) const;

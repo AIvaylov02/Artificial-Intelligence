@@ -22,7 +22,7 @@ short Bot::reverseMiniMax(const Board& board)
 	Board& boardWithoutConst = const_cast<Board&>(board);
 	// Only the initial value is missplaced so to allow the best possible outcome for BOT
 	
-	// Minimax WITHOUT alpha beta pruning as they are not alligned within the reverse optimal situation
+	// Minimax WITHOUT alpha beta pruning as they are not alligned within the reverse optimal situation - alpha beta doesn't work with imperfect minimax (unconsistent heuristic for it)
 	maximize(boardWithoutConst, worstMoveHumanCouldPlay, SHRT_MIN, SHRT_MAX, false, true); 
 	return worstMoveHumanCouldPlay.getValue();
 }
@@ -58,7 +58,9 @@ short Bot::maximize(Board& board, Move& bestMove, short alpha, short beta, bool 
 
 	char symbolToPlace = simulateHumanTurn ? board.getHumanSymbol() : board.getMachineSymbol();
 
-	static const std::vector<int> positionsByPreference = { 4, 0, 2, 6, 8, 1, 3, 5, 7 }; // since these positions are generally better without constraints, traverse them like these
+	// NB - center is guaranteed already taken, we don't traverse it
+	// Guaranteed - out turn if not taken, we take it before even MiniMax. If opponent has taken it, we invoke minimax
+	static const std::vector<int> positionsByPreference = { 0, 2, 6, 8, 1, 3, 5, 7 }; // since these positions are generally better without constraints, traverse them like this
 	short row, col;
 	for (const auto& rawPosition : positionsByPreference)
 	{
@@ -86,6 +88,7 @@ bool Bot::updateBestMoveWithMinimalChild(Board& board, short row, short col, cha
 	bestMove.considerMove(minimalRating, row, col, boardAfterMove); // of the least max (previos row), pick the greatestMin (maximize it)
 	// it is still optimal since when getting equal values we don't prune (the bottom line doesn't affect it) so we have to get the current best one by second criteria
 
+
 	if (useAlphaBeta)
 	{
 		// alpha (value) > beta check - no strict equalities because of second heuristic check for equal boards
@@ -108,7 +111,9 @@ short Bot::minimize(Board& board, Move& bestMove, short alpha, short beta, bool 
 
 	char symbolToPlace = simulateHumanTurn ? board.getHumanSymbol() : board.getMachineSymbol();
 
-	static const std::vector<int> positionsByPreference = { 4, 0, 2, 6, 8, 1, 3, 5, 7 }; // since these positions are generally better without constraints, traverse them like these
+	// NB - center is guaranteed already taken, we don't traverse it
+	// Guaranteed - out turn if not taken, we take it before even MiniMax. If opponent has taken it, we invoke minimax
+	static const std::vector<int> positionsByPreference = { 0, 2, 6, 8, 1, 3, 5, 7 }; // since these positions are generally better without constraints, traverse them like this
 	short row, col;
 	for (const auto& rawPosition : positionsByPreference)
 	{
