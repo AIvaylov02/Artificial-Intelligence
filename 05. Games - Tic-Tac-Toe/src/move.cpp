@@ -19,7 +19,6 @@ void Move::considerMove(short value, short row, short col, const Board& boardAft
 			updateCurrentBestMove(value, row, col, boardAfterMove);
 		else // The optimal game would conclude to a draw. Let's see if it may be better than other draw configs, as we allow the human to make more mistakes
 			considerMoveByFutureWinningsAfterValueTie(row, col, boardAfterMove);
-
 	}
 	else
 	{ // search for minimal max
@@ -40,10 +39,13 @@ void Move::terminateMoveSet(short value)
 
 std::pair <short, short> Move::pickBest()
 {
+	// Uncomment section to see the best possible moves the bot choose from
+
 	std::cout << "Total of ";
 	std::cout << bestMoves.size();
 	std::cout << " moves to choose from with heuristic value ";
 	std::cout << value << '\n';
+	std::cout << "and potentialToWin" << futureBotWinPotential << '\n';
 	for (auto& i : bestMoves)
 	{
 		std::cout << "Row: ";
@@ -75,6 +77,7 @@ void Move::considerMoveByFutureWinningsAfterValueTie(short row, short col, const
 	short newMovePotentialForFutureBotWin = Bot::reverseMiniMax(boardAfterMove);
 	if (newMovePotentialForFutureBotWin > this->futureBotWinPotential)
 		return; // we have a guaranteed worse draw than the currently added ones
+		
 
 	// the current draw is better than the other ones, remove the others
 	if (newMovePotentialForFutureBotWin < this->futureBotWinPotential)

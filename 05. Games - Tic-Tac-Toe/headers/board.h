@@ -24,10 +24,8 @@ public:
 		ONGOING_GAME
 	};
 	
-	static short calculateFutureWinningPotential(const Board& boardAfterMove);
-
-	// cycles between player (prompts for input row,col) and bot (minimax)
 	bool isMovePossible(int row, int col) const;
+	// cycles between player (prompts for input row,col) and bot (minimax)
 	void playTurn();
 
 	GameState gameHasEnded();
@@ -39,8 +37,8 @@ public:
 	char getHumanSymbol() const;
 	char getMachineSymbol() const;
 	short getTurn() const;
+	bool playTurn(int row, int col); // REMOVE FROM HERE
 
-	bool playTurn(int row, int col);
 private:
 
 	std::vector<std::vector<char>> board;
@@ -51,10 +49,6 @@ private:
 
 	bool humanOnTurn;
 	unsigned short turn;
-	
-	static short calculateFutureWinningPotentialByRows(const Board& boardAfterMove);
-	static short calculateFutureWinningPotentialByColumns(const Board& boardAfterMove);
-	static short calculateFutureWinningPotentialByDiagonals(const Board& boardAfterMove);
 
 	//bool playTurn(int row, int col);
 
@@ -85,9 +79,12 @@ public:
 private:
 	static void updateFinishedGameMoveHeuristic(Move& bestMove, Board::GameState gameState, short turn);
 
-	static short maximize(Board& board, Move& bestMove, bool simulateHumanTurn = false);
-	static void updateBestMoveWithMinimalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, bool simulateHumanTurn);
+
+	static short maximize(Board& board, Move& bestMove, short alpha, short beta, bool useAlphaBeta, bool simulateHumanTurn = false);
+	// pass alpha and beta by reference in order to update all alpha beta siblings - we pass alpha beta by value in minimize/maximize in order not to indulge in other branches
+	static bool updateBestMoveWithMinimalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, short& alpha, short& beta, bool useAlphaBeta, bool simulateHumanTurn);
 	
-	static short minimize(Board& board, Move& bestMove, bool simulateHumanTurn = false);
-	static void updateBestMoveWithMaximalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, bool simulateHumanTurn);
+	static short minimize(Board& board, Move& bestMove, short alpha, short beta, bool useAlphaBeta, bool simulateHumanTurn = false);
+	// boolean in order to tell alpha-beta pruning if pruning has been made and to stop traversing children of this branch
+	static bool updateBestMoveWithMaximalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, short& alpha, short& beta, bool useAlphaBeta, bool simulateHumanTurn);
 };

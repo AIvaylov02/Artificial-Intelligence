@@ -11,17 +11,19 @@ std::pair<short, short> Bot::generateBotTurn(Board& board)
 
 	Move generatedMove(false);
 	// The BOT is a minimizer, because by proactively defending it may create openings
-	minimize(board, generatedMove);
+	minimize(board, generatedMove, SHRT_MIN, SHRT_MAX, true); // initiante a minimax with alpha beta pruning
 	return generatedMove.pickBest();
 }
 
 short Bot::reverseMiniMax(const Board& board)
 {
 	// Function to be used as best-case heuristic within tie-brakers of turns with the same miniMax value (Suppose 2 draws, but one of them could lead to a win if player makes a mistake)
-
 	Move worstMoveHumanCouldPlay(false);
 	Board& boardWithoutConst = const_cast<Board&>(board);
-	maximize(boardWithoutConst, worstMoveHumanCouldPlay, true);
+	// Only the initial value is missplaced so to allow the best possible outcome for BOT
+	
+	// Minimax WITHOUT alpha beta pruning as they are not alligned within the reverse optimal situation
+	maximize(boardWithoutConst, worstMoveHumanCouldPlay, SHRT_MIN, SHRT_MAX, false, true); 
 	return worstMoveHumanCouldPlay.getValue();
 }
 
@@ -45,7 +47,7 @@ void Bot::updateFinishedGameMoveHeuristic(Move& bestMove, Board::GameState gameS
 	bestMove.terminateMoveSet(terminalValue);
 }
 
-short Bot::maximize(Board& board, Move& bestMove, bool simulateHumanTurn)
+short Bot::maximize(Board& board, Move& bestMove, short alpha, short beta, bool useAlphaBeta, bool simulateHumanTurn)
 {
 	Board::GameState state = board.gameHasEnded();
 	if (state != Board::GameState::ONGOING_GAME)
@@ -56,32 +58,46 @@ short Bot::maximize(Board& board, Move& bestMove, bool simulateHumanTurn)
 
 	char symbolToPlace = simulateHumanTurn ? board.getHumanSymbol() : board.getMachineSymbol();
 
-	for (short row = 0; row < Board::BOARD_SIZE; row++)
+	static const std::vector<int> positionsByPreference = { 4, 0, 2, 6, 8, 1, 3, 5, 7 }; // since these positions are generally better without constraints, traverse them like these
+	short row, col;
+	for (const auto& rawPosition : positionsByPreference)
 	{
-		for (short col = 0; col < Board::BOARD_SIZE; col++)
+		row = rawPosition / Board::BOARD_SIZE;
+		col = rawPosition % Board::BOARD_SIZE;
+		
+		if (board.isMovePossible(row, col)) // can a turn be played on this row and col
 		{
-			updateBestMoveWithMinimalChild(board, row, col, symbolToPlace, bestMove, simulateHumanTurn);
+			// if by updating we get to prune, stop searching children of this branch
+			if (updateBestMoveWithMinimalChild(board, row, col, symbolToPlace, bestMove, alpha, beta, useAlphaBeta, simulateHumanTurn))
+				break;
 		}
 	}
 
 	return bestMove.getValue();
 }
 
-void Bot::updateBestMoveWithMinimalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, bool simulateHumanTurn)
+bool Bot::updateBestMoveWithMinimalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, short& alpha, short& beta, bool useAlphaBeta, bool simulateHumanTurn)
 {
-	if (board.isMovePossible(row, col)) // can a turn be played on this row and col
-	{
-		// create the valid child board
-		Board boardAfterMove(board, row, col, symbolToPlace);
+	// create the valid child board
+	Board boardAfterMove(board, row, col, symbolToPlace);
+	
+	Move childMove(false); // search for leastMaximum (best descendant move)
+	short minimalRating = minimize(boardAfterMove, childMove, alpha, beta, useAlphaBeta, !simulateHumanTurn); // does the min(value, s) of the slides
+	bestMove.considerMove(minimalRating, row, col, boardAfterMove); // of the least max (previos row), pick the greatestMin (maximize it)
+	// it is still optimal since when getting equal values we don't prune (the bottom line doesn't affect it) so we have to get the current best one by second criteria
 
-		// play all of its children and get the best one
-		Move childMove(false); // search for leastMaximum
-		short minimalRating = minimize(boardAfterMove, childMove, !simulateHumanTurn);
-		bestMove.considerMove(minimalRating, row, col, boardAfterMove);
+	if (useAlphaBeta)
+	{
+		// alpha (value) > beta check - no strict equalities because of second heuristic check for equal boards
+		short bestMoveValue = bestMove.getValue();
+		if (bestMoveValue > beta)
+			return true; // break prematurely, we get to prune
+		alpha = std::max(alpha, bestMoveValue);
 	}
+	return false; // no pruning done, continue searching
 }
 
-short Bot::minimize(Board& board, Move& bestMove, bool simulateHumanTurn)
+short Bot::minimize(Board& board, Move& bestMove, short alpha, short beta, bool useAlphaBeta, bool simulateHumanTurn)
 {
 	Board::GameState state = board.gameHasEnded();
 	if (state != Board::GameState::ONGOING_GAME)
@@ -92,27 +108,39 @@ short Bot::minimize(Board& board, Move& bestMove, bool simulateHumanTurn)
 
 	char symbolToPlace = simulateHumanTurn ? board.getHumanSymbol() : board.getMachineSymbol();
 
-	for (short row = 0; row < Board::BOARD_SIZE; row++)
+	static const std::vector<int> positionsByPreference = { 4, 0, 2, 6, 8, 1, 3, 5, 7 }; // since these positions are generally better without constraints, traverse them like these
+	short row, col;
+	for (const auto& rawPosition : positionsByPreference)
 	{
-		for (short col = 0; col < Board::BOARD_SIZE; col++)
+		row = rawPosition / Board::BOARD_SIZE;
+		col = rawPosition % Board::BOARD_SIZE;
+		if (board.isMovePossible(row, col)) // a turn on this row and col is possible
 		{
-			updateBestMoveWithMaximalChild(board, row, col, symbolToPlace, bestMove, simulateHumanTurn);
+			// if by updating we get to prune, stop searching children of this branch
+			if (updateBestMoveWithMaximalChild(board, row, col, symbolToPlace, bestMove, alpha, beta, useAlphaBeta, simulateHumanTurn))
+				break;
 		}
 	}
 
 	return bestMove.getValue();
 }
 
-void Bot::updateBestMoveWithMaximalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, bool simulateHumanTurn)
+bool Bot::updateBestMoveWithMaximalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, short& alpha, short& beta, bool useAlphaBeta, bool simulateHumanTurn)
 {
-	if (board.isMovePossible(row, col)) // can a turn be played on this row and col
-	{
-		// create the valid child board
-		Board boardAfterMove(board, row, col, symbolToPlace);
+	Board boardAfterMove(board, row, col, symbolToPlace);
+	
+	Move childMove(true); // search for greatestMinimum (best descendant move)
+	short maximalRating = maximize(boardAfterMove, childMove, alpha, beta, useAlphaBeta, !simulateHumanTurn); // does the max(value, s) of the slides
+	bestMove.considerMove(maximalRating, row, col, boardAfterMove); // of the greatest min (previos row), pick the leastMax (minimize it)
+	// it is still optimal since when getting equal values we don't prune (the bottom line doesn't affect it) so we have to get the current best one by second criteria
 
-		// play all of its children and get the best one
-		Move childMove(true); // search for greatestMinimum
-		short maximalRating = maximize(boardAfterMove, childMove, !simulateHumanTurn);
-		bestMove.considerMove(maximalRating, row, col, boardAfterMove); // of the greatest min, pick the leastMax
+	if (useAlphaBeta)
+	{
+		// alpha > beta(value) check
+		short bestMoveValue = bestMove.getValue();
+		if (bestMoveValue < alpha)
+			return true; // break prematurely, we get to prune
+		beta = std::min(beta, bestMoveValue);
 	}
+	return false; // no pruning done, continue searching
 }
