@@ -11,4 +11,4 @@ int getLinesOfFile(std::ifstream& inputFile);
 void convertToLower(std::string& input);
 void generateRandomCoordinates(std::string& input, std::vector<Point*>& places, int& pathLen);
 int generateTownsFromFile(std::string& input, std::vector<Point*>& places, int& pathLen);
-void generatePermutations(std::vector<int>& barePath, size_t startIndexOfPermutation, std::vector<std::pair<size_t, Path>>& costs, size_t permutationsCreated);
+void generatePermutations(std::vector<int>& barePath, size_t startIndexOfPermutation, std::vector<std::pair<double, Path>>& costs, size_t permutationsCreated);

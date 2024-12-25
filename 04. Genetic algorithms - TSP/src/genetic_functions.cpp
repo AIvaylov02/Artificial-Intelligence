@@ -2,7 +2,7 @@
 
 static const size_t MAX_STORED_PATHS_COUNT = 2048;
 
-void generateInitialSubPopulation(int pathLen, std::vector<std::pair<size_t, Path>>& costs, int initialStepFromPlacesArray, size_t maxElementsCapForThisPermutation)
+void generateInitialSubPopulation(int pathLen, std::vector<std::pair<double, Path>>& costs, int initialStepFromPlacesArray, size_t maxElementsCapForThisPermutation)
 {
 	std::vector<int> firstPath(pathLen);
 	int putIndex = 0;
@@ -27,7 +27,7 @@ void generateInitialSubPopulation(int pathLen, std::vector<std::pair<size_t, Pat
 	generatePermutations(firstPath, 0, costs, maxElementsCapForThisPermutation);
 }
 
-void generateInitialPopulation(int pathLen, std::vector<std::pair<size_t, Path>>& costs)
+void generateInitialPopulation(int pathLen, std::vector<std::pair<double, Path>>& costs)
 {
 	//static const int MAX_PERMUTATIONS = 25'000;
 	static const size_t SUBPOPULATION_PERMUTATIONS = MAX_STORED_PATHS_COUNT / 4;
@@ -42,7 +42,7 @@ void generateInitialPopulation(int pathLen, std::vector<std::pair<size_t, Path>>
 }
 
 
-void performEvolutionRound(std::vector<std::pair<size_t, Path>>& costs, Selection* selection, Mutator& mutator, int evolutionRound)
+void performEvolutionRound(std::vector<std::pair<double, Path>>& costs, Selection* selection, Mutator& mutator, int evolutionRound)
 {
 	std::vector<std::pair<int, int>> pairs; // <indexOfParentAInCostArray, indexOfParentBInCostArray>
 	selection->chooseIndividuals(costs, pairs);
@@ -74,13 +74,13 @@ void performEvolutionRound(std::vector<std::pair<size_t, Path>>& costs, Selectio
 		// add them to the costs and pathsArr
 		Path child = children[children.size() - 1];
 		children.pop_back();
-		std::pair<int, Path> costIndexPair(child.eval(), child);
+		std::pair<double, Path> costIndexPair(child.eval(), child);
 		costs.push_back(costIndexPair);
 	}
 
 	// save the first 5 - try to mutate others
 	static const int BEST_PATHS_TO_SAVE = 5;
-	std::vector<std::pair<size_t, Path>> bestPaths;
+	std::vector<std::pair<double, Path>> bestPaths;
 	for (int i = 0; i < BEST_PATHS_TO_SAVE; i++)
 		bestPaths.push_back(costs[i]);
 
@@ -88,6 +88,7 @@ void performEvolutionRound(std::vector<std::pair<size_t, Path>>& costs, Selectio
 	std::sort_heap(costs.begin(), costs.end());
 
 	mutatePopulation(mutator, costs, costs[0].second.length());
+
 	for (int i = 0; i < BEST_PATHS_TO_SAVE; i++)
 		costs.push_back(bestPaths[i]);
 
@@ -105,7 +106,7 @@ int calculateMutationProbability(int variance)
 	return 100 - variance * 100 / MUTATION_NEEDED_VARIANCE_THRESHHOLD;
 }
 
-void mutatePopulation(Mutator& mutator, std::vector<std::pair<size_t, Path>>& costs, int pathLen)
+void mutatePopulation(Mutator& mutator, std::vector<std::pair<double, Path>>& costs, int pathLen)
 {
 	int variance = mutator.calculateVariance(costs, MAX_STORED_PATHS_COUNT / 4);
 	std::cout << "Variance before mutating " << variance;
@@ -163,7 +164,7 @@ void mutatePopulation(Mutator& mutator, std::vector<std::pair<size_t, Path>>& co
 	std::cout << ". Variance after mutating " << variance << '\n';
 }
 
-void truncatePopulation(std::vector<std::pair<size_t, Path>>& costs)
+void truncatePopulation(std::vector<std::pair<double, Path>>& costs)
 {
 	// will remove the 'size - pathsToRemain' worst elements from the collection
 	static const int BAD_HABITANTS_TO_LIVE = 15;

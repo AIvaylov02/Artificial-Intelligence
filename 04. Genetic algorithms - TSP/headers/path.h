@@ -9,7 +9,7 @@ public:
 	static std::vector<Point*> places;
 	Path(const std::vector<int>& path);
 
-	size_t eval() const;
+	double eval() const;
 	int length() const;
 	bool isReverse(const Path& other) const;
 	int compareToPath(const Path& other) const;

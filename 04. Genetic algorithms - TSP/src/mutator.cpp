@@ -1,11 +1,10 @@
 #include "../headers/mutator.h"
 
-void Mutator::calculateDistribution(const std::vector<std::pair<size_t, Path>>& costs, std::map<size_t, double>&distribution, size_t numberOfBestIndividualsToTraverse)
+void Mutator::calculateDistribution(const std::vector<std::pair<double, Path>>& costs, std::map<size_t, double>&distribution, size_t numberOfBestIndividualsToTraverse)
 {
 	for (size_t i = 0; i < numberOfBestIndividualsToTraverse; i++) // set up the initial count of each value of the costs array
 	{
-		const auto& pair = costs[i];
-		size_t cost = pair.first;
+		double cost = costs[i].first;
 		if (distribution.find(cost) == distribution.end())
 			distribution[cost] = 0;
 		distribution[cost]++;
@@ -35,7 +34,7 @@ double Mutator::calculateVariance(const std::map<size_t, double>& distribution)
 	return calculateMomentK(distribution, POWER_TO_CALCULATE_VARIANCE) - std::pow(mean, POWER_TO_CALCULATE_VARIANCE);
 }
 
-double Mutator::calculateVariance(const std::vector<std::pair<size_t, Path>>& costs, size_t numberOfBestIndividualsToTraverse)
+double Mutator::calculateVariance(const std::vector<std::pair<double, Path>>& costs, size_t numberOfBestIndividualsToTraverse)
 {
 	if (numberOfBestIndividualsToTraverse == 0)
 		numberOfBestIndividualsToTraverse = costs.size();

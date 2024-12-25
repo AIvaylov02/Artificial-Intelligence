@@ -9,7 +9,7 @@ Path::Path(const std::vector<int>& path)
 	townIndexes.shrink_to_fit();
 }
 
-size_t Path::eval() const
+double Path::eval() const
 {
 	// Will traverse the whole path by going over the indexes and referring to the towns array, which has the coordinates
 	int size = townIndexes.size();
@@ -19,7 +19,7 @@ size_t Path::eval() const
 		int secondTownIndex = townIndexes[i + 1];
 		cost += places[firstTownIndex]->getDistanceToOther(*places[secondTownIndex]);
 	}
-	return (size_t)cost;
+	return cost;
 }
 
 int Path::length() const

@@ -21,11 +21,11 @@ public:
 		return mutation;
 	}
 
-	static void calculateDistribution(const std::vector<std::pair<size_t, Path>>& costs, std::map<size_t, double>& distribution, size_t numberOfBestIndividualsToTraverse);
+	static void calculateDistribution(const std::vector<std::pair<double, Path>>& costs, std::map<size_t, double>& distribution, size_t numberOfBestIndividualsToTraverse);
 	static double calculateMean(const std::map<size_t, double>& distribution);
 	static double calculateVariance(const std::map<size_t, double>& distribution);
 
-	static double calculateVariance(const std::vector<std::pair<size_t, Path>>& costs, size_t numberOfBestIndividualsToTraverse = 0);
+	static double calculateVariance(const std::vector<std::pair<double, Path>>& costs, size_t numberOfBestIndividualsToTraverse = 0);
 private:
 	std::unordered_set<int> alreadyApplied;
 	std::unordered_set<int> stillPossible;

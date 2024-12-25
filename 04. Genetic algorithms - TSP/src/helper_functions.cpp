@@ -109,7 +109,7 @@ int generateTownsFromFile(std::string& input, std::vector<Point*>& places, int& 
 	return 0;
 }
 
-void generatePermutations(std::vector<int>& barePath, size_t startIndexOfPermutation, std::vector<std::pair<size_t, Path>>& costs, size_t maxElementsCapForThisPermutation)
+void generatePermutations(std::vector<int>& barePath, size_t startIndexOfPermutation, std::vector<std::pair<double, Path>>& costs, size_t maxElementsCapForThisPermutation)
 {
 	if (costs.size() == maxElementsCapForThisPermutation) // check for adding itself is too much
 		return;
@@ -117,8 +117,8 @@ void generatePermutations(std::vector<int>& barePath, size_t startIndexOfPermuta
 	size_t size = barePath.size();
 	if (startIndexOfPermutation == size) {
 		Path path(barePath);
-		size_t cost = path.eval();
-		std::pair<int, Path> toAdd(cost, path);
+		double cost = path.eval();
+		std::pair<double, Path> toAdd(cost, path);
 		costs.push_back(toAdd);
 		return;
 	}

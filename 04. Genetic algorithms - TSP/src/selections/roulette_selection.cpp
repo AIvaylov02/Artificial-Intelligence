@@ -1,6 +1,6 @@
 #include "../../headers/selections/roulette_selection.h"
 
-void RouletteSelection::chooseIndividualsStrategy(const std::vector<std::pair<size_t, Path>>& costs, std::vector<std::pair<int,int>>& chosen) const
+void RouletteSelection::chooseIndividualsStrategy(const std::vector<std::pair<double, Path>>& costs, std::vector<std::pair<int,int>>& chosen) const
 {
 	int size = costs.size();
 	size_t totalSum = 0;

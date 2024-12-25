@@ -5,7 +5,7 @@ TruncationSelection::TruncationSelection(int numberOfBestPathsToTake, int number
 	bestPathsToTake = numberOfBestPathsToTake;
 	worstPathsToTake = numberOfWorstPathsToTake;
 }
-void TruncationSelection::chooseIndividualsStrategy(const std::vector<std::pair<size_t, Path>>& costs, std::vector<std::pair<int, int>>& chosen) const
+void TruncationSelection::chooseIndividualsStrategy(const std::vector<std::pair<double, Path>>& costs, std::vector<std::pair<int, int>>& chosen) const
 {
 	// create cartesian products of each
 	int totalLeftSideParticipants = bestPathsToTake + worstPathsToTake;

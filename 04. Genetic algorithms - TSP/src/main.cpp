@@ -1,4 +1,3 @@
-#include <chrono>
 #include "../headers/genetic_functions.h"
 
 int main()
@@ -23,19 +22,9 @@ int main()
 	}
 	Path::places = places; // link the path indexes to the points arr
 
-	auto start = std::chrono::high_resolution_clock::now();
-	
-	// Edin - 2, Glas-4, Nottin-9, London-7
-	/*int firstPath = places[9]->getDistanceToOther(*places[4]);
-	firstPath += places[2]->getDistanceToOther(*places[7]);
-
-	int secondPath = places[9]->getDistanceToOther(*places[2]);
-	secondPath += places[4]->getDistanceToOther(*places[7]);
-	std::cout << firstPath << " " << secondPath;*/
-
-	std::vector<std::pair<size_t, Path>> costs; // heap of pairs, ordered by cost, then by initial index
+	std::vector<std::pair<double, Path>> costs; // heap of pairs, ordered by cost, then by initial index
 	generateInitialPopulation(pathLen, costs);
-	std::cout << costs[0].first << '\n';
+	std::cout << (size_t)costs[0].first << '\n'; // If heaps is of size_t, then the optimalest path will not be selected as Edin-Glasgow is only 1 int step back, but as double calcuation there are only 0.2 points, rounded down, we get an equal path
 	
 	Selection* selection = new TruncationSelection(50, 20);
 	Mutator mutator;
@@ -44,19 +33,13 @@ int main()
 	for (int i = 1; i < POPULATIONS_CYCLES_TO_CREATE; i++)
 	{
 		performEvolutionRound(costs, selection, mutator, anneallingRange);
-		std::cout << costs[0].first << '\n';
-		//std::cout << costs[0].first << costs[0].second.toString();
+		std::cout << (size_t)costs[0].first << '\n';
 		anneallingRange++;
 	}
 
 	std::cout << '\n';
 	std::cout << costs[0].second.toString();
-	Path inverse(costs[0].second);
-	inverse.mutateBySwitchingSingleTown(3, 4);
-	std::cout << inverse.eval();
-	std::cout << costs[0].second.eval();
-	std::cout << costs[0].first;
-
+	std::cout << (size_t)costs[0].first;
 
 	for (int i = 0; i < pathLen; i++)
 	{
