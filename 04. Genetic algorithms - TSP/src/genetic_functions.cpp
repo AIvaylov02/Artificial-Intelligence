@@ -1,5 +1,7 @@
 #include "../headers/genetic_functions.h"
 
+static const size_t MAX_STORED_PATHS_COUNT = 2048;
+
 void generateInitialSubPopulation(int pathLen, std::vector<std::pair<size_t, Path>>& costs, int initialStepFromPlacesArray, size_t maxElementsCapForThisPermutation)
 {
 	std::vector<int> firstPath(pathLen);
@@ -28,8 +30,7 @@ void generateInitialSubPopulation(int pathLen, std::vector<std::pair<size_t, Pat
 void generateInitialPopulation(int pathLen, std::vector<std::pair<size_t, Path>>& costs)
 {
 	//static const int MAX_PERMUTATIONS = 25'000;
-	static const size_t MAX_PERMUTATIONS = 2048;
-	static const size_t SUBPOPULATION_PERMUTATIONS = 2048 / 4;
+	static const size_t SUBPOPULATION_PERMUTATIONS = MAX_STORED_PATHS_COUNT / 4;
 
 	generateInitialSubPopulation(pathLen, costs, 1, SUBPOPULATION_PERMUTATIONS);
 	generateInitialSubPopulation(pathLen, costs, 2, 2 * SUBPOPULATION_PERMUTATIONS);
@@ -83,25 +84,38 @@ void performEvolutionRound(std::vector<std::pair<size_t, Path>>& costs, Selectio
 	for (int i = 0; i < BEST_PATHS_TO_SAVE; i++)
 		bestPaths.push_back(costs[i]);
 
-	mutatePopulation(mutator, costs, costs[0].second.length(), evolutionRound);
-	for (int i = 0; i < BEST_PATHS_TO_SAVE; i++)
-		costs.push_back(bestPaths[i]);
 	std::make_heap(costs.begin(), costs.end()); // sort them in a heap <cost, index of path in the pathsArr>
 	std::sort_heap(costs.begin(), costs.end());
-	truncatePopulation(costs, costs.size() / 2);
+
+	mutatePopulation(mutator, costs, costs[0].second.length());
+	for (int i = 0; i < BEST_PATHS_TO_SAVE; i++)
+		costs.push_back(bestPaths[i]);
+
+	std::make_heap(costs.begin(), costs.end()); // sort them in a heap <cost, index of path in the pathsArr>
+	std::sort_heap(costs.begin(), costs.end());
+	truncatePopulation(costs);
 }
 
-void mutatePopulation(Mutator& mutator, std::vector<std::pair<size_t, Path>>& costs, int pathLen, int currentTurn)
+int calculateMutationProbability(int variance)
 {
-	static const int MUTATION_MAX_PROB_PERC = 100;
-	static const int MUTATION_MIN_PROB_PERC = 20;
-	// will cycle from 50 to 10
+	static int MUTATION_NEEDED_VARIANCE_THRESHHOLD = 2500;
+	if (variance >= MUTATION_NEEDED_VARIANCE_THRESHHOLD)
+		return 0;
 
-	currentTurn %= MUTATION_MAX_PROB_PERC / MUTATION_MIN_PROB_PERC;
+	return 100 - variance * 100 / MUTATION_NEEDED_VARIANCE_THRESHHOLD;
+}
 
-	int mutationProbability = MUTATION_MAX_PROB_PERC - currentTurn * MUTATION_MIN_PROB_PERC;
-	// CHOOSE MUTATION STRATEGY and disallow it for the next 5 turns
+void mutatePopulation(Mutator& mutator, std::vector<std::pair<size_t, Path>>& costs, int pathLen)
+{
+	int variance = mutator.calculateVariance(costs, MAX_STORED_PATHS_COUNT / 4);
+	std::cout << "Variance before mutating " << variance;
+	
+	int mutationProbability = calculateMutationProbability(variance);
+	std::cout << ". Mutation probability " << mutationProbability;
+
 	int mutationStrategy = mutator.chooseNextMutationStrategy();
+
+
 
 	for (int i = 0; i < costs.size(); i++)
 	{
@@ -144,11 +158,15 @@ void mutatePopulation(Mutator& mutator, std::vector<std::pair<size_t, Path>>& co
 			costs[i].first = costs[i].second.eval();
 		}
 	}
+
+	variance = mutator.calculateVariance(costs);
+	std::cout << ". Variance after mutating " << variance << '\n';
 }
 
-void truncatePopulation(std::vector<std::pair<size_t, Path>>& costs, int pathsToRemain)
+void truncatePopulation(std::vector<std::pair<size_t, Path>>& costs)
 {
 	// will remove the 'size - pathsToRemain' worst elements from the collection
 	static const int BAD_HABITANTS_TO_LIVE = 15;
-	costs.erase(costs.begin() + pathsToRemain, costs.begin() + costs.size() - 1 - BAD_HABITANTS_TO_LIVE);
+
+	costs.erase(costs.begin() + MAX_STORED_PATHS_COUNT - BAD_HABITANTS_TO_LIVE, costs.begin() + costs.size() - BAD_HABITANTS_TO_LIVE);
 }

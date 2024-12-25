@@ -16,17 +16,6 @@ Board::Board(int** plainBoard, int emptyTileRow, int emptyTileCol, int boardRows
     prevMove = Direction::none;
 }
 
-//Board::Board(int** plainBoard, int emptyTileRow, int emptyTileCol, int distanceToConfig, std::string moveFromPreviousBoard, Board* parent, int newHeuristic)
-//{
-//    this->plainBoard = plainBoard;
-//    this->emptyTileRow = emptyTileRow;
-//    this->emptyTileCol = emptyTileCol;
-//    prevMove = moveFromPreviousBoard;
-//    heuristicValue = newHeuristic;
-//    this->distanceToConfig = distanceToConfig;
-//    parentBoard = parent;
-//}
-
 Board::Board(int** plainBoard, int emptyTileRow, int emptyTileCol, int distanceToConfig, int moveFromPreviousBoard, Board* parent, int newHeuristic)
 {
     this->plainBoard = plainBoard;
@@ -80,16 +69,11 @@ Board* Board::MoveEmptyTileLeft(int emptyTileGoalRow, int emptyTileGoalCol)
 
     // return the new Board - copy the board, change a tile
     int** newBoard = CopyBoard();
-    int a = 1;
-    int b = 2;
-    std::swap<int>(a, b);
     SwapValues(newBoard, emptyTileRow, emptyTileCol, emptyTileRow, emptyTileCol - 1);
 
     int oldPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow][emptyTileCol - 1], emptyTileRow, emptyTileCol - 1, emptyTileGoalRow, emptyTileGoalCol);
     int newPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow][emptyTileCol - 1], emptyTileRow, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
     int newBoardHeuristic = CalculateHeuristicValue(emptyTileGoalRow, emptyTileGoalCol) - oldPointHeuristic + newPointHeuristic;
-    //return new Board(newBoard, emptyTileRow, emptyTileCol - 1, distanceToConfig + 1, MOVE_RIGHT, this, newBoardHeuristic); // since we move the empty tile left, the number goes the opposite!
-
     return new Board(newBoard, emptyTileRow, emptyTileCol - 1, distanceToConfig + 1, Direction::right, this, newBoardHeuristic); // since we move the empty tile left, the number goes the opposite!
 }
 
@@ -107,7 +91,6 @@ Board* Board::MoveEmptyTileRight(int emptyTileGoalRow, int emptyTileGoalCol)
     int oldPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow][emptyTileCol + 1], emptyTileRow, emptyTileCol + 1, emptyTileGoalRow, emptyTileGoalCol);
     int newPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow][emptyTileCol + 1], emptyTileRow, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
     int newBoardHeuristic = CalculateHeuristicValue(emptyTileGoalRow, emptyTileGoalCol) - oldPointHeuristic + newPointHeuristic;
-    //return new Board(newBoard, emptyTileRow, emptyTileCol + 1, distanceToConfig + 1, MOVE_LEFT, this, newBoardHeuristic);
     return new Board(newBoard, emptyTileRow, emptyTileCol + 1, distanceToConfig + 1, Direction::left, this, newBoardHeuristic);
 }
 
@@ -125,7 +108,6 @@ Board* Board::MoveEmptyTileDown(int emptyTileGoalRow, int emptyTileGoalCol)
     int oldPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow + 1][emptyTileCol], emptyTileRow + 1, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
     int newPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow + 1][emptyTileCol], emptyTileRow, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
     int newBoardHeuristic = CalculateHeuristicValue(emptyTileGoalRow, emptyTileGoalCol) - oldPointHeuristic + newPointHeuristic;
-    //return new Board(newBoard, emptyTileRow + 1, emptyTileCol, distanceToConfig + 1, MOVE_UP, this, newBoardHeuristic);
     return new Board(newBoard, emptyTileRow + 1, emptyTileCol, distanceToConfig + 1, Direction::up, this, newBoardHeuristic);
 }
 
@@ -143,7 +125,6 @@ Board* Board::MoveEmptyTileUp(int emptyTileGoalRow, int emptyTileGoalCol)
     int oldPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow - 1][emptyTileCol], emptyTileRow - 1, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
     int newPointHeuristic = CalculatePointHeuristic(plainBoard[emptyTileRow - 1][emptyTileCol], emptyTileRow, emptyTileCol, emptyTileGoalRow, emptyTileGoalCol);
     int newBoardHeuristic = CalculateHeuristicValue(emptyTileGoalRow, emptyTileGoalCol) - oldPointHeuristic + newPointHeuristic;
-    //return new Board(newBoard, emptyTileRow - 1, emptyTileCol, distanceToConfig + 1, MOVE_DOWN, this, newBoardHeuristic);
     return new Board(newBoard, emptyTileRow - 1, emptyTileCol, distanceToConfig + 1, Direction::down, this, newBoardHeuristic);
 }
 
@@ -175,7 +156,7 @@ std::string Board::GetLexicalMoveFromNumerical(int move)
 
 int Board::GetDistanceToConfig() const
 {
-    return distanceToConfig; // possibly a setter?
+    return distanceToConfig;
 }
 
 int Board::CalculateConfigValue(int emptyTileGoalRow, int emptyTileGoalCol)
@@ -283,17 +264,6 @@ int Board::CountInversions() const
 
     delete[] singleDimArray;
     return inversions;
-}
-
-bool Board::TwoBoardsAreEqual(Board other) const
-{
-    for (int row = 0; row < rows; row++)
-    {
-        for (int col = 0; col < rows; col++)
-            if (plainBoard[row][col] != other.plainBoard[row][col])
-                return false;
-    }
-    return true;
 }
 
 bool Board::IsBoardTheSameAsParentOfParent() const

@@ -1,7 +1,9 @@
 #pragma once
 #include <unordered_map>
+#include <map>
 #include <unordered_set>
 #include <random>
+#include "path.h"
 
 class Mutator
 {
@@ -18,9 +20,17 @@ public:
 		stillPossible.erase(mutation);
 		return mutation;
 	}
+
+	static void calculateDistribution(const std::vector<std::pair<size_t, Path>>& costs, std::map<size_t, double>& distribution, size_t numberOfBestIndividualsToTraverse);
+	static double calculateMean(const std::map<size_t, double>& distribution);
+	static double calculateVariance(const std::map<size_t, double>& distribution);
+
+	static double calculateVariance(const std::vector<std::pair<size_t, Path>>& costs, size_t numberOfBestIndividualsToTraverse = 0);
 private:
 	std::unordered_set<int> alreadyApplied;
 	std::unordered_set<int> stillPossible;
+
+	static double calculateMomentK(const std::map<size_t, double>& distribution, size_t moment);
 
 	void regeneratePossibleMutations()
 	{

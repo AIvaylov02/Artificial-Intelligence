@@ -25,6 +25,14 @@ int main()
 
 	auto start = std::chrono::high_resolution_clock::now();
 	
+	// Edin - 2, Glas-4, Nottin-9, London-7
+	/*int firstPath = places[9]->getDistanceToOther(*places[4]);
+	firstPath += places[2]->getDistanceToOther(*places[7]);
+
+	int secondPath = places[9]->getDistanceToOther(*places[2]);
+	secondPath += places[4]->getDistanceToOther(*places[7]);
+	std::cout << firstPath << " " << secondPath;*/
+
 	std::vector<std::pair<size_t, Path>> costs; // heap of pairs, ordered by cost, then by initial index
 	generateInitialPopulation(pathLen, costs);
 	std::cout << costs[0].first << '\n';
@@ -43,6 +51,10 @@ int main()
 
 	std::cout << '\n';
 	std::cout << costs[0].second.toString();
+	Path inverse(costs[0].second);
+	inverse.mutateBySwitchingSingleTown(3, 4);
+	std::cout << inverse.eval();
+	std::cout << costs[0].second.eval();
 	std::cout << costs[0].first;
 
 

@@ -45,7 +45,6 @@ class Board
         int CalculatePointHeuristic(int num, int numCurrentRow, int numCurrentCol, int emptyTileGoalRow, int emptyTileGoalCol);
         int** CopyBoard() const;
         int CountInversions() const;
-        bool TwoBoardsAreEqual(Board other) const;
         bool AreMovesInverse(int other) const;
 
         static std::string GetLexicalMoveFromNumerical(int move);

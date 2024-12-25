@@ -53,5 +53,5 @@ private:
 
     void GenerateChildren(Board& current, std::priority_queue<Pair, std::vector<Pair>, Compare>& unexpandedNodes);
 
-    bool SolveBoardWithIDAStarPrivetly(Board* board, int& nextMinThreshHold, int threshHold, std::stack<std::string>& moves);
+    bool SolveBoardWithIDAStarPrivately(Board* board, int& nextMinThreshHold, int threshHold, std::stack<std::string>& moves);
 };

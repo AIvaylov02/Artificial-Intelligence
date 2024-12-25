@@ -1,4 +1,5 @@
 #include "../headers/path.h"
+#include <iostream>
 
 std::vector<Point*> Path::places; // If not defined will break - cpp static in class means it will use a static member, but doesn't allocate memory
 

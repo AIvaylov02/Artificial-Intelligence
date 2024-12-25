@@ -1,5 +1,4 @@
 #include "../headers/HelperFuncs.h"
-#include <vector>
 
 void SwapValues(int** board, int emptyTileRow, int emptyTileCol, int numberRow, int numberCol)
 {

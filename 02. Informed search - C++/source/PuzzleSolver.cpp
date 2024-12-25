@@ -25,14 +25,13 @@ std::string PuzzleSolver::SolveBoardWithAStar(int& neededTurns)
     if (!board->IsBoardSolvable())
         return UNSOLVABLE_BOARD;
 
-    std::unordered_set<Board*> visited;
+    std::unordered_set<Board*> visited; // doubt that without comparator will work properly!
 
     Board* solution = nullptr;
 
     // The pqueue picks items with priority = path + heuristic
     // each board can sum its heuristic, should each board know about its pathlen to it
 
-    // pqueue syntax in c# is object, Priority_object (integers in our case), a.k.a on what scalar basis we compare
     std::priority_queue<Pair, std::vector<Pair>, Compare> unexpandedNodes;
     Pair originalBoard(board, board->CalculateConfigValue(goalEmptyTileRow, goalEmptyTileCol));
     unexpandedNodes.push(originalBoard);
@@ -48,7 +47,7 @@ std::string PuzzleSolver::SolveBoardWithAStar(int& neededTurns)
             break;
         }
 
-        if (visited.find(newNode.board) == visited.end())
+        if (visited.find(newNode.board) == visited.end()) // Doubt the comparison works, because it is on Board* - the value function would filter them
         {
             visited.insert(newNode.board);
             GenerateChildren(*newNode.board, unexpandedNodes);
@@ -144,7 +143,7 @@ std::string PuzzleSolver::SolveBoardWithIDAStar(int& neededTurns)
     while (true)
     {
         int nextMinThreshHold = INT32_MAX;
-        bool solutionWasFound = SolveBoardWithIDAStarPrivetly(board, nextMinThreshHold, threshhold, moves);
+        bool solutionWasFound = SolveBoardWithIDAStarPrivately(board, nextMinThreshHold, threshhold, moves);
         if (solutionWasFound)
             break;
         else
@@ -167,7 +166,7 @@ std::string PuzzleSolver::SolveBoardWithIDAStar(int& neededTurns)
     return stringifiedSolution;
 }
 
-bool PuzzleSolver::SolveBoardWithIDAStarPrivetly(Board* board, int& nextMinThreshHold, int threshHold, std::stack<std::string>& moves)
+bool PuzzleSolver::SolveBoardWithIDAStarPrivately(Board* board, int& nextMinThreshHold, int threshHold, std::stack<std::string>& moves)
 {
     if (board == nullptr)
         return false;
@@ -178,6 +177,7 @@ bool PuzzleSolver::SolveBoardWithIDAStarPrivetly(Board* board, int& nextMinThres
         return true;
     }
 
+    // note that calculateConfigValue calculates only once and is used as a getter in the other 2 calls!
     if (board->CalculateConfigValue(goalEmptyTileRow, goalEmptyTileCol) > threshHold)
     {
         if (nextMinThreshHold > board->CalculateConfigValue(goalEmptyTileRow, goalEmptyTileCol))
@@ -186,7 +186,7 @@ bool PuzzleSolver::SolveBoardWithIDAStarPrivetly(Board* board, int& nextMinThres
     }
 
     Board* newBoard = board->MoveEmptyTileDown(goalEmptyTileRow, goalEmptyTileCol);
-    bool result = SolveBoardWithIDAStarPrivetly(newBoard, nextMinThreshHold, threshHold, moves);
+    bool result = SolveBoardWithIDAStarPrivately(newBoard, nextMinThreshHold, threshHold, moves);
     if (result)
     {
         delete newBoard;
@@ -195,7 +195,7 @@ bool PuzzleSolver::SolveBoardWithIDAStarPrivetly(Board* board, int& nextMinThres
 
 
     newBoard = board->MoveEmptyTileUp(goalEmptyTileRow, goalEmptyTileCol);
-    result = SolveBoardWithIDAStarPrivetly(newBoard, nextMinThreshHold, threshHold, moves);
+    result = SolveBoardWithIDAStarPrivately(newBoard, nextMinThreshHold, threshHold, moves);
     if (result)
     {
         delete newBoard;
@@ -203,7 +203,7 @@ bool PuzzleSolver::SolveBoardWithIDAStarPrivetly(Board* board, int& nextMinThres
     }
 
     newBoard = board->MoveEmptyTileLeft(goalEmptyTileRow, goalEmptyTileCol);
-    result = SolveBoardWithIDAStarPrivetly(newBoard, nextMinThreshHold, threshHold, moves);
+    result = SolveBoardWithIDAStarPrivately(newBoard, nextMinThreshHold, threshHold, moves);
     if (result)
     {
         delete newBoard;
@@ -211,7 +211,7 @@ bool PuzzleSolver::SolveBoardWithIDAStarPrivetly(Board* board, int& nextMinThres
     }
 
     newBoard = board->MoveEmptyTileRight(goalEmptyTileRow, goalEmptyTileCol);
-    result = SolveBoardWithIDAStarPrivetly(newBoard, nextMinThreshHold, threshHold, moves);
+    result = SolveBoardWithIDAStarPrivately(newBoard, nextMinThreshHold, threshHold, moves);
     if (result)
     {
         delete newBoard;
