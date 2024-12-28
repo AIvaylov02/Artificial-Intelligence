@@ -22,11 +22,11 @@ public:
 	void performOnePointCrossover(const Path& other, int crossPoint, std::vector<Path>& children) const;
 	void performTwoPointCrossover(const Path& other, int savedGenesStartPoint, int secondMoveableGenesStartPoint, std::vector<Path>& children) const;
 
+	void mutateByAligningCenter(int firstPointForSwap, int secondPointForSwap);
+	void mutateByReversingInterval(int firstPointOfIntervalForKeeping, int afterSecondPointOfIntervalForKeeping);
 	void mutateBySwitchingSingleTown(int firstPointForSwap, int secondPointForSwap);
-	void mutateByPermutatingInnerSpace(int intervalStartPoint, int pointAfterIntervalEnd);
-	void mutateByReversingOtherParts(int firstPointOfIntervalForKeeping, int afterSecondPointOfIntervalForKeeping);
-	void mutateByReversingCenter(int firstPointOfIntervalForKeeping, int afterSecondPointOfIntervalForKeeping);
-	void mutateBySwappingOtherParts(int firstPointOfIntervalForKeeping, int afterSecondPointOfIntervalForKeeping);
+
 private:
 	std::vector<int> townIndexes;
+	void mutateByShiftingRight(int positions);
 };

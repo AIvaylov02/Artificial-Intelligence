@@ -1,7 +1,5 @@
 #pragma once
 #include "selection.h"
-#include <random>
-#include <set>
 
 class TruncationSelection : public Selection
 {

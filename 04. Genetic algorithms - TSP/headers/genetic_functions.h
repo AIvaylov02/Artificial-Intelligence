@@ -1,10 +1,10 @@
 #pragma once
 #include "helper_functions.h"
 #include <algorithm>
-#include "../headers/crossover.h"
 #include "../headers/selections/roulette_selection.h"
 #include "../headers/selections/rank_selection.h"
 #include "../headers/selections/truncation_selection.h"
+#include "../headers/crossover.h"
 #include "../headers/mutator.h"
 
 void generateInitialSubPopulation(int pathLen, std::vector<std::pair<double, Path>>& costs, int initialStepFromPlacesArray, size_t maxElementsCapForThisPermutation);

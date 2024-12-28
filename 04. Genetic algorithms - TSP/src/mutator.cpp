@@ -1,5 +1,25 @@
 #include "../headers/mutator.h"
 
+Mutator::Mutator()
+{
+	// make center straight (put 3, 11, 7, 4 in it) and by fixating the other groups - close towns in final group go to similar place
+	operationsStillPossible.push(&Path::mutateByAligningCenter);
+
+	// reverse a random interval (when its time comes 2k of the population have the same good initial config so 1 - (65/66)^2000 is the probibility we get at least one good swap
+	operationsStillPossible.push(&Path::mutateByReversingInterval);
+
+	// swap 2 random towns - guaranteed good as the first path is dominant - we need about 2 swaps to fix the right part and the Edin after Glasgow places
+	operationsStillPossible.push(&Path::mutateBySwitchingSingleTown);
+}
+
+MutationStrategy Mutator::chooseNextMutationStrategy()
+{
+	MutationStrategy mutation = operationsStillPossible.front();
+	if (operationsStillPossible.size() != 1)
+		operationsStillPossible.pop(); // keep the reverse single town in the list
+	return mutation;
+}
+
 void Mutator::calculateDistribution(const std::vector<std::pair<double, Path>>& costs, std::map<size_t, double>&distribution, size_t numberOfBestIndividualsToTraverse)
 {
 	for (size_t i = 0; i < numberOfBestIndividualsToTraverse; i++) // set up the initial count of each value of the costs array

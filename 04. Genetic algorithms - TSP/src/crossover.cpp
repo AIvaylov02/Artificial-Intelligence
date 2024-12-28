@@ -2,24 +2,12 @@
 
 void Crossover::OnePointCrossover(const Path& first, const Path& second, std::vector<Path>& children, int crossOverTurn)
 {
-	//static const int INTERVAL_SKIP = 4;
-
-	/*int crossPoint = first.length() / INTERVAL_SKIP; 
-	first.performOnePointCrossover(second, crossPoint, children);
-	second.performOnePointCrossover(first, crossPoint, children);*/
-
 	// we start taking genes from other at crosspoint onwards inclusive
 
 	static const int TAKE_HALF = 2;
 	int crossPoint = (first.length() / TAKE_HALF + crossOverTurn / 2) % first.length();
 	first.performOnePointCrossover(second, crossPoint, children);
 	second.performOnePointCrossover(first, crossPoint, children);
-
-	// we have succumbed to the local extremum with this strategy
-
-	/*crossPoint = first.length() * 3 / INTERVAL_SKIP;
-	first.performOnePointCrossover(second, crossPoint, children);
-	second.performOnePointCrossover(first, crossPoint, children);*/
 }
 
 void Crossover::TwoPointCrossover(const Path& first, const Path& second, std::vector<Path>& children, int crossOverTurn)
@@ -28,7 +16,7 @@ void Crossover::TwoPointCrossover(const Path& first, const Path& second, std::ve
 	int middle = first.length() / GET_MID;
 	crossOverTurn %= first.length();
 	int firstCrossPoint = middle - crossOverTurn / 2;
-	int secondCrossPoint = middle + crossOverTurn / 2; // each population cycle, two new genes will get fixed
+	int secondCrossPoint = middle + crossOverTurn / 2; // each population cycle, two new genes will get fixed (only on the second try we will unbound the first)
 	if (crossOverTurn % 2 == 0)
 		secondCrossPoint++;
 	else

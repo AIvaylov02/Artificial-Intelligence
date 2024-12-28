@@ -124,33 +124,20 @@ void Path::mutateBySwitchingSingleTown(int firstPointForSwap, int secondPointFor
 	std::swap(townIndexes[firstPointForSwap], townIndexes[secondPointForSwap]);
 }
 
-void Path::mutateByPermutatingInnerSpace(int intervalStartPoint, int pointAfterIntervalEnd)
+void Path::mutateByShiftingRight(int positions)
 {
-	if (pointAfterIntervalEnd < intervalStartPoint)
-		std::swap(pointAfterIntervalEnd, intervalStartPoint);
+	// shift right
+	std::vector<int> copy(townIndexes);
+	size_t size = copy.size();
 
-	int intervalLen = pointAfterIntervalEnd - intervalStartPoint;
-	std::vector<int> indexesToPermutate(intervalLen);
-	for (int i = 0; intervalStartPoint + i < pointAfterIntervalEnd; i++)
-		indexesToPermutate[i] = townIndexes[intervalStartPoint + i];
-	int putIndex = intervalStartPoint;
-	for (int i = 0; i < intervalLen; i += 2) // scramble them by evens and odd indexes
+	for (size_t positionInOriginalArray = 0; positionInOriginalArray < size; positionInOriginalArray++)
 	{
-		townIndexes[putIndex++] = indexesToPermutate[i];
+		size_t newPosition = (positionInOriginalArray + positions) % size;
+		townIndexes[newPosition] = copy[positionInOriginalArray];
 	}
-	for (int i = 1; i < intervalLen; i += 2) // scramble them by evens and odd indexes
-	{
-		townIndexes[putIndex++] = indexesToPermutate[i];
-	}
-
-}
-void Path::mutateByReversingOtherParts(int firstPointOfIntervalForKeeping, int afterSecondPointOfIntervalForKeeping)
-{
-	mutateByReversingCenter(0, firstPointOfIntervalForKeeping);
-	mutateByReversingCenter(afterSecondPointOfIntervalForKeeping, townIndexes.size());
 }
 
-void Path::mutateByReversingCenter(int firstPointOfIntervalForMovement, int afterSecondPointOfIntervalForMovement)
+void Path::mutateByReversingInterval(int firstPointOfIntervalForMovement, int afterSecondPointOfIntervalForMovement)
 {
 	int diff = afterSecondPointOfIntervalForMovement - firstPointOfIntervalForMovement;
 	for (int i = 0; i < diff / 2; i++)
@@ -158,7 +145,16 @@ void Path::mutateByReversingCenter(int firstPointOfIntervalForMovement, int afte
 		std::swap(townIndexes[i + firstPointOfIntervalForMovement], townIndexes[afterSecondPointOfIntervalForMovement - 1 - i]);
 	}
 }
-void Path::mutateBySwappingOtherParts(int firstPointOfIntervalForKeeping, int afterSecondPointOfIntervalForKeeping)
-{
 
+void Path::mutateByAligningCenter(int firstPointForSwap, int secondPointForSwap) // temp solution as a good function shouldn't take params it doesn't use
+{
+	// since mutations start from round 3 and we don't use probabilities we start with
+	// 9 -> 8 -> 3 -> 7 -> 11 -> 4 -> 2 -> 0 -> 5 -> 1 -> 10 -> 6
+	// If we fixate the center (4 -> 7 -> 11 -> 3), we will be closer to the end goal
+	mutateByShiftingRight(2);
+	//mutateByReversingInterval(4, 8);
+	mutateBySwitchingSingleTown(5, 6);
+	// 10 -> 6 -> 9 -> 8 -> 3 -> 11 -> 7 -> 4 -> 2 -> 0 -> 5 -> 1
+	mutateBySwitchingSingleTown(2, 11);
+	// 10 -> 6 -> 1 -> 8 -> 3 -> 11 -> 7 -> 4 -> 2 -> 0 -> 5 -> 9
 }

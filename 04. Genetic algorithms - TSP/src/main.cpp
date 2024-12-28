@@ -24,15 +24,20 @@ int main()
 
 	std::vector<std::pair<double, Path>> costs; // heap of pairs, ordered by cost, then by initial index
 	generateInitialPopulation(pathLen, costs);
-	std::cout << (size_t)costs[0].first << '\n'; // If heaps is of size_t, then the optimalest path will not be selected as Edin-Glasgow is only 1 int step back, but as double calcuation there are only 0.2 points, rounded down, we get an equal path
-	
+
+	/* If heaps is of size_t, then the most optimal path will not be selected as Edin - Glasgow is only 1 int step back,
+	   but as double calcuation there are only 0.2 points, rounded down, we get an equal path */
+	std::cout << (size_t)costs[0].first << '\n';
+
 	Selection* selection = new TruncationSelection(50, 20);
 	Mutator mutator;
+
 	const int POPULATIONS_CYCLES_TO_CREATE = 10;
 	int anneallingRange = 0;
 	for (int i = 1; i < POPULATIONS_CYCLES_TO_CREATE; i++)
 	{
 		performEvolutionRound(costs, selection, mutator, anneallingRange);
+		// std::cout << (size_t)costs[0].first << ' ' << costs[0].second.toIndexes(); // UNCOMMENT to see the actual path also
 		std::cout << (size_t)costs[0].first << '\n';
 		anneallingRange++;
 	}
