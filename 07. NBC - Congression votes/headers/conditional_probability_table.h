@@ -10,11 +10,15 @@ public:
 
 	static int LAPLACE_SMOOTHING_LAMBDA;
 
-	void addVoter(Voter voter, size_t characteristicsIndex);
-	// Given the currently added frequencies (and uncertainties), calculate the proportions
-	void calculateProportions(bool skipUncertainVotes);
+	void addVoter(const Voter& voter, size_t characteristicsIndex);
 
-	// add a method to get the proportion based on searched type (approaver/dissaprover)
+	// In the functions below, use the mt19937 engine to predict missing values by using Bernoulli trials
+	// Given the currently added frequencies (and uncertainties), calculate the proportions
+	void calculateProportions(bool skipUncertainVotes, const std::mt19937& generator);
+
+	// Tries to predict the feature value of a voter based on probabilities (Bernoulli trial)
+	bool guessIfVoterIsApproverOfFeature(const Voter& uncertainVoter, const std::mt19937& generator) const;
+	
 	double probabilityForVoterToBe(bool toBeApprover) const;
 
 private:

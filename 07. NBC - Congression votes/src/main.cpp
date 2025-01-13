@@ -44,7 +44,7 @@ int loadVoteDataFromFile(const std::string& input, std::vector<Voter*>& voters)
 	int voterIndex = 0;
 	static const char SEPARATOR = ',';
 
-	char features[Voter::FEATURES_COUNT]{};
+	char features[FEATURES_COUNT]{};
 	while (std::getline(inputFile, voterClass, SEPARATOR))
 	{
 		std::getline(inputFile, otherInput);
@@ -102,15 +102,12 @@ int main() {
 
 	bool fillMissingValues;
 	std::cin >> fillMissingValues;
+
 	static const double TRAIN_DATA_SAMPLE_PORTION = 0.8;
 	size_t DEMOCRATS_TO_TRAIN_WITH = democrats.size() * TRAIN_DATA_SAMPLE_PORTION;
 	size_t REPUBLICANS_TO_TRAIN_WITH = republicans.size() * TRAIN_DATA_SAMPLE_PORTION;
 	size_t TOTAL_TRAIN_DATA_COUNT = DEMOCRATS_TO_TRAIN_WITH + REPUBLICANS_TO_TRAIN_WITH;
 
-	// CREATE THE 17 TABLES - class table (name, frequency for yes, frequency for no, probability for yes, probability for no)
-	// -> Empty tables on which we increment each value based on our sample
-	// -> Skip a value in a char table (or set a default one based on a condition) -> first check if the sample has missing values - if so, add it to the back of the addition list
-	// -> After all examples have been read, Apply LAPLACE_SMOOTHING and count the probabilities (logs)
 	if (!fillMissingValues) // 0 input
 	{ 
 		// skip the value when thinking about probabilities
@@ -122,7 +119,10 @@ int main() {
 
 	// do the 10-fold-cross validation
 
-	
+	/*		// Prepare random engine and distribution
+		std::random_device rd;  // Non-deterministic seed
+		std::mt19937 gen(rd()); // Mersenne Twister
+	*/
 
 	for (auto& voter : voters)
 		delete voter;

@@ -9,7 +9,7 @@ public:
 
 	static int LAPLACE_SMOOTHING_LAMBDA;
 
-	void addVoter(Voter voter);
+	void addVoter(const Voter& voter);
 	// Given the currently added frequencies, calculate the proportions
 	void calculateProportions(); 
 

@@ -6,7 +6,7 @@ ConditionalProbabilityTable::ConditionalProbabilityTable()
 	approversProportion = disapproversProportion = PROBABILITY_NOT_YET_CALCULATED;
 }
 
-void ConditionalProbabilityTable::addVoter(Voter voter, size_t characteristicsIndex)
+void ConditionalProbabilityTable::addVoter(const Voter& voter, size_t characteristicsIndex)
 {
 	approversProportion = disapproversProportion = PROBABILITY_NOT_YET_CALCULATED;
 	char featureValue = voter.getFeatureAtIndex(characteristicsIndex);
@@ -32,7 +32,18 @@ double ConditionalProbabilityTable::probabilityForVoterToBe(bool toBeApprover) c
 	return toBeApprover ? approversProportion : disapproversProportion;
 }
 
-void ConditionalProbabilityTable::calculateProportions(bool skipUncertainVotes)
+bool ConditionalProbabilityTable::guessIfVoterIsApproverOfFeature(const Voter& uncertainVoter, const std::mt19937& generator) const
+{
+	// We cannot guess, since the probabilityModel has not been built yet
+	if (approversProportion == PROBABILITY_NOT_YET_CALCULATED)
+		return;
+
+	double willBeApproverProbability = approversProportion;
+	std::bernoulli_distribution bernoulliDistribution(willBeApproverProbability);
+	return bernoulliDistribution(generator);
+}
+
+void ConditionalProbabilityTable::calculateProportions(bool skipUncertainVotes, const std::mt19937& generator)
 {
 	// The probabilities have already been calculated and are ready to be used
 	if (approversProportion != PROBABILITY_NOT_YET_CALCULATED)
@@ -60,17 +71,13 @@ void ConditionalProbabilityTable::calculateProportions(bool skipUncertainVotes)
 
 		// Try to predict the N missing values' answers
 		int uncertainApprovers = 0;
-		
-		// Prepare random engine and distribution
-		std::random_device rd;  // Non-deterministic seed
-		std::mt19937 gen(rd()); // Mersenne Twister
 		std::bernoulli_distribution bernoulliDistribution(willBeApproverProbability);
 
 		// simulate N Bernoulli trials for each uncertain vote
 		for (size_t i = 0; i < uncertainCount; i++)
 		{
 			// simulate Bernoulli trial with probability of being an approver == approversProportion
-			bool isApprover = bernoulliDistribution(gen);
+			bool isApprover = bernoulliDistribution(generator);
 			if (isApprover)
 				uncertainApprovers++;
 		}

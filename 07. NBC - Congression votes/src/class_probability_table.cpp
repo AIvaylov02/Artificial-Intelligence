@@ -6,14 +6,11 @@ ClassProbabilityTable::ClassProbabilityTable()
 	republicansProportion = democratsProportion = PROBABILITY_NOT_YET_CALCULATED;
 }
 
-void ClassProbabilityTable::addVoter(Voter voter)
+void ClassProbabilityTable::addVoter(const Voter& voter)
 {
 	// reset the proportions as we will have to recalculate them
 	republicansProportion = democratsProportion = PROBABILITY_NOT_YET_CALCULATED;
-	if (voter.isRepublican())
-		republicans++;
-	else
-		democrats++;
+	voter.isRepublican() ? republicans++ : democrats++;
 }
 
 void ClassProbabilityTable::calculateProportions()
