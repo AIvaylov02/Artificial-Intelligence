@@ -1,0 +1,9 @@
+#pragma once
+const double PROBABILITY_NOT_YET_CALCULATED = -1;
+
+const short FEATURES_COUNT = 16;
+const char MISSING_VALUE = '?';
+
+const int LAPLACE_SMOOTHING_GENERAL_LAMBDA = 1;
+const int DIFFERENT_CLASSES_COUNT = 2;
+const int DIFFERENT_POSSIBLE_ANSWERS_COUNT = 2;
