@@ -1,9 +1,10 @@
 #include "../headers/class_probability_table.h"
 
+double ClassProbabilityTable::LAPLACE_SMOOTHING_LAMBDA;
+
 ClassProbabilityTable::ClassProbabilityTable()
 {
-	republicans = democrats = 0;
-	republicansProportion = democratsProportion = PROBABILITY_NOT_YET_CALCULATED;
+	resetTable();
 }
 
 void ClassProbabilityTable::addVoter(const Voter& voter)
@@ -47,4 +48,10 @@ double ClassProbabilityTable::probabilityForVoterToBe(bool toBeRepublican) const
 		return -1; // proportions need to be calculatedFirst
 
 	return toBeRepublican ? republicansProportion : democratsProportion;
+}
+
+void ClassProbabilityTable::resetTable()
+{
+	republicans = democrats = 0;
+	republicansProportion = democratsProportion = PROBABILITY_NOT_YET_CALCULATED;
 }

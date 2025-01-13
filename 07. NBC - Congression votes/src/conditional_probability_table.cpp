@@ -1,9 +1,10 @@
 #include "../headers/conditional_probability_table.h"
 
+double ConditionalProbabilityTable::LAPLACE_SMOOTHING_LAMBDA;
+
 ConditionalProbabilityTable::ConditionalProbabilityTable()
 {
-	uncertainCount = approvers = disapprovers = 0;
-	approversProportion = disapproversProportion = PROBABILITY_NOT_YET_CALCULATED;
+	resetTable();
 }
 
 void ConditionalProbabilityTable::addVoter(const Voter& voter, size_t characteristicsIndex)
@@ -32,18 +33,18 @@ double ConditionalProbabilityTable::probabilityForVoterToBe(bool toBeApprover) c
 	return toBeApprover ? approversProportion : disapproversProportion;
 }
 
-bool ConditionalProbabilityTable::guessIfVoterIsApproverOfFeature(const Voter& uncertainVoter, const std::mt19937& generator) const
+bool ConditionalProbabilityTable::guessIfVoterIsApproverOfFeature(const Voter& uncertainVoter, std::mt19937& generator) const
 {
 	// We cannot guess, since the probabilityModel has not been built yet
 	if (approversProportion == PROBABILITY_NOT_YET_CALCULATED)
-		return;
+		return false;
 
 	double willBeApproverProbability = approversProportion;
 	std::bernoulli_distribution bernoulliDistribution(willBeApproverProbability);
 	return bernoulliDistribution(generator);
 }
 
-void ConditionalProbabilityTable::calculateProportions(bool skipUncertainVotes, const std::mt19937& generator)
+void ConditionalProbabilityTable::calculateProportions(bool skipUncertainVotes, std::mt19937& generator)
 {
 	// The probabilities have already been calculated and are ready to be used
 	if (approversProportion != PROBABILITY_NOT_YET_CALCULATED)
@@ -85,6 +86,12 @@ void ConditionalProbabilityTable::calculateProportions(bool skipUncertainVotes, 
 		int uncertainDisapprovers = uncertainCount - uncertainApprovers;
 		calculateProportionsOnCertainAnswers(approvers + uncertainApprovers, disapprovers + uncertainDisapprovers);
 	}
+}
+
+void ConditionalProbabilityTable::resetTable()
+{
+	uncertainCount = approvers = disapprovers = 0;
+	approversProportion = disapproversProportion = PROBABILITY_NOT_YET_CALCULATED;
 }
 
 void ConditionalProbabilityTable::calculateProportionsOnCertainAnswers(int approximatedApprovers, int approximatedDisapprovers)

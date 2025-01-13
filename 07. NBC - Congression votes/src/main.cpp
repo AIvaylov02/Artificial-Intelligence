@@ -1,71 +1,5 @@
-#include <iostream>
-#include <fstream>
-#include <vector>
-#include <string>
-#include "../headers/voter.h"
-#include <algorithm> // for shuffling
-#include <random> // random engine
-#include <chrono>
-
-int getLinesOfFile(std::ifstream& inputFile)
-{
-	size_t positionBeforeSeeking = inputFile.tellg();
-	inputFile.clear(); // resets the error messages of a stream
-	inputFile.seekg(0, inputFile.beg);
-
-	int lines = 0;
-	std::string str;
-	while (std::getline(inputFile, str))
-		lines++;
-
-	inputFile.clear();
-	inputFile.seekg(positionBeforeSeeking, inputFile.beg);
-	return lines;
-}
-
-int loadVoteDataFromFile(const std::string& input, std::vector<Voter*>& voters)
-{
-	static const std::string PATH_TO_TEST_FOLDER = "./test_data/";
-	static const std::string DATA_FILE_EXTENSION = ".data";
-
-	std::string nameOfInputFile(PATH_TO_TEST_FOLDER + input + DATA_FILE_EXTENSION);
-	std::ifstream inputFile(nameOfInputFile);
-	if (!inputFile.is_open()) {
-		std::cout << "Error while opening file " << nameOfInputFile << '\n';
-		return 1;
-	}
-
-	int inputFileLinesCount = getLinesOfFile(inputFile);
-	voters.resize(inputFileLinesCount);
-	
-	// start reading from the file by creating voter instances
-	std::string voterClass;
-	std::string otherInput;
-	int voterIndex = 0;
-	static const char SEPARATOR = ',';
-
-	char features[FEATURES_COUNT]{};
-	while (std::getline(inputFile, voterClass, SEPARATOR))
-	{
-		std::getline(inputFile, otherInput);
-		size_t lineReminderSize = otherInput.size();
-		for (size_t stringIndex = 0; stringIndex < lineReminderSize; stringIndex += 2)
-		{
-			features[stringIndex / 2] = otherInput[stringIndex];
-		}
-		voters[voterIndex++] = new Voter(voterClass, features);
-	}
-
-	inputFile.close();
-	if (inputFile.is_open())
-	{
-		for (auto& voter : voters)
-			delete voter;
-		std::cout << "Error while closing reading files!";
-		return 1;
-	}
-	return 0;
-}
+#include "../headers/helper_functions.h"
+#include <iomanip>
 
 int main() {
 	// create tables based on the data - a table for each characteristics
@@ -84,45 +18,48 @@ int main() {
 	// 2 vectors for republicans and democrats
 	std::vector<Voter*> republicans;
 	std::vector<Voter*> democrats;
-	for (size_t i = 0; i < voters.size(); i++)
-	{
-		Voter* curr = voters[i];
-		if (curr->isRepublican())
-			republicans.push_back(curr);
-		else
-			democrats.push_back(curr);
-	}
-
-	unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
-	std::default_random_engine engine(seed);
-
-	// So that we don't get the same samples each time
-	std::shuffle(republicans.begin(), republicans.end(), engine);
-	std::shuffle(democrats.begin(), democrats.end(), engine);
+	std::random_device rd;  // Non-deterministic seed
+	std::mt19937 generator(rd()); // Mersenne Twister - a good random engine
+	splitInitialPopulationIntoClasses(voters, republicans, democrats, generator);
+	
+	NaiveBayesClassifier nbc(generator);
+	trainModel(nbc, republicans, democrats); // we have learned with 80% of the population
 
 	bool fillMissingValues;
-	std::cin >> fillMissingValues;
+	std::cin >> fillMissingValues; // 0 = skip missing values
 
-	static const double TRAIN_DATA_SAMPLE_PORTION = 0.8;
-	size_t DEMOCRATS_TO_TRAIN_WITH = democrats.size() * TRAIN_DATA_SAMPLE_PORTION;
-	size_t REPUBLICANS_TO_TRAIN_WITH = republicans.size() * TRAIN_DATA_SAMPLE_PORTION;
-	size_t TOTAL_TRAIN_DATA_COUNT = DEMOCRATS_TO_TRAIN_WITH + REPUBLICANS_TO_TRAIN_WITH;
+	bool skipUncertainValues = !fillMissingValues; // 1 = skip missing values
+	nbc.calculateProportions(skipUncertainValues);
+	
+	// test with the training set
+	double proportionOfCorrectlyGuessed = testModelOnTrainingData(nbc, republicans, democrats, skipUncertainValues);
+	std::cout << "1. Train Set Accuracy:\n   Accuracy: ";
+	std::cout << std::setprecision(DIGITS_TO_SHOW_AFTER_DECIMAL_DELIMETER) << std::fixed << proportionOfCorrectlyGuessed * 100;
+	std::cout << "%\n\n";
 
-	if (!fillMissingValues) // 0 input
-	{ 
-		// skip the value when thinking about probabilities
-	}
-	else
-	{
-
-	}
-
+	// test with the testing set, since we reset the model afterwards
+	proportionOfCorrectlyGuessed = testModelOnTestData(nbc, republicans, democrats, skipUncertainValues);
+	
 	// do the 10-fold-cross validation
+	
 
-	/*		// Prepare random engine and distribution
-		std::random_device rd;  // Non-deterministic seed
-		std::mt19937 gen(rd()); // Mersenne Twister
-	*/
+	const size_t PARTITIONS = 10;
+	// MIX AND SHUFFLE THE TRAINING DATA INTO A SINGLE MODEL
+	
+	//const size_t SINGLE_PARTITION_SIZE;
+	for (size_t i = 0; i < PARTITIONS; i++)
+	{
+		nbc.resetModel();
+		// apply a 10-fold cross validation
+		// test data is partition i
+		// others is learning data
+	}
+	
+	
+	std::cout << "2. Test Set Accuracy:\n   Accuracy: ";
+	std::cout << std::setprecision(DIGITS_TO_SHOW_AFTER_DECIMAL_DELIMETER) << std::fixed << proportionOfCorrectlyGuessed * 100;
+	std::cout << "%\n";
+
 
 	for (auto& voter : voters)
 		delete voter;

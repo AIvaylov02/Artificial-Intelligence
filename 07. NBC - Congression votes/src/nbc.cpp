@@ -95,3 +95,14 @@ CategorizesAs NaiveBayesClassifier::classifyVoterBasedOnProbability(const double
 	return (CategorizesAs)maxIndex;
 }
 
+void NaiveBayesClassifier::resetModel()
+{
+	classProbabilityTable.resetTable();
+	for (size_t classIndex = 0; classIndex < DIFFERENT_CLASSES_COUNT; classIndex++)
+	{
+		for (size_t featureIndex = 0; featureIndex < FEATURES_COUNT; featureIndex++)
+		{
+			featuresConditionalProbabilitiesTables[classIndex][featureIndex].resetTable();
+		}
+	}
+}

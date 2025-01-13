@@ -17,10 +17,11 @@ public:
 	// Intakes test data sample (voter) and will try to classify it based on its accumulated probability model
 	CategorizesAs classifyVoter(const Voter& voter, bool skipUncertainVotes) const;
 
+	void resetModel();
 private:
 
 	// Random engine for trying to predict the missing values
-	std::mt19937* generator; // Refference a valid generator
+	std::mt19937* generator; // Reference a valid generator
 
 	// Persists of 2 counters for republicans and democrats
 	ClassProbabilityTable classProbabilityTable;
