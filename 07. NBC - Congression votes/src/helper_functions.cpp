@@ -174,6 +174,7 @@ void applyAndShow10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vec
 				nbc.addVoter(*data[voterIndex]);
 		}
 
+		nbc.calculateProportions(skipUncertainVotes);
 		accuracyPercentages[testingPartitionIndex] = testModelOnData(nbc, testingSamples, skipUncertainVotes);
 		std::cout << "   Accuracy Fold " << testingPartitionIndex + 1 << ": " << std::setprecision(DIGITS_TO_SHOW_AFTER_DECIMAL_DELIMETER) << std::fixed << accuracyPercentages[testingPartitionIndex] * 100 << "%\n";
 	}
