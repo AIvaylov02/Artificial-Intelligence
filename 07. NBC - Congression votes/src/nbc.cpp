@@ -186,13 +186,24 @@ void NaiveBayesClassifier::learnWeights()
 		featureWeights[featureIndex] = mutualInfo;
 	}
 
-	// Normalize weights - first find the maximum, then delete each weight by it
-	double weightsSum = featureWeights[0];
-	for (size_t i = 1; i < FEATURES_COUNT; i++)
-		weightsSum += featureWeights[i];
+	// Normalize weights
+	// When summing small numbers, the relative error is huge due to doubles representations in PC memory
+	// A better strategy would be to use the len(interval) = max - min to normalize each value = len(value-min)
+	double minWeight = std::numeric_limits<double>::max();
+	double maxWeight = std::numeric_limits<double>::min();
 
+	//
+	for (size_t i = 1; i < FEATURES_COUNT; i++)
+	{
+		if (featureWeights[i] > maxWeight)
+			maxWeight = featureWeights[i];
+		if (featureWeights[i] < minWeight)
+			minWeight = featureWeights[i];
+	}
+
+	double normalizer = maxWeight - minWeight;
 	for (size_t i = 0; i < FEATURES_COUNT; i++)
-		featureWeights[i] /= weightsSum;
+		featureWeights[i] = (featureWeights[i] - minWeight) / normalizer;
 }
 
 void NaiveBayesClassifier::changeLambda(double newLambda)
