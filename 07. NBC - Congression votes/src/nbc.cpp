@@ -82,10 +82,20 @@ double NaiveBayesClassifier::calculateSumOfConditionalProbabiliesLogarithmsOfCla
 			}
 		}
 		
-		double featureProbability = featuresConditionalProbabilitiesTables[classIndex][featureIndex]
-			.probabilityForVoterToBe(isApprover);
 
-		probabilitiesSum += featureWeights[featureIndex] * std::log(featureProbability);
+		static const double MINIMUM_VIABLE_FEATURE_IMPORTANCE_THRESHHOLD = 0.1;
+		// will take into account the feature only if its weight (importance) is above the minimum threshhold
+		// This cancels out noise
+		if (featureWeights[featureIndex] > MINIMUM_VIABLE_FEATURE_IMPORTANCE_THRESHHOLD)
+		{
+			double featureProbability = featuresConditionalProbabilitiesTables[classIndex][featureIndex]
+				.probabilityForVoterToBe(isApprover);
+
+			static const double WEIGHT_ADJUSTER = 0.8;
+			probabilitiesSum += WEIGHT_ADJUSTER * featureWeights[featureIndex] * std::log(featureProbability);
+		}
+
+		
 	}
 	return probabilitiesSum;
 }

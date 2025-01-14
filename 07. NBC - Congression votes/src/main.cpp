@@ -15,30 +15,29 @@ int main() {
 	std::random_device rd;  // Non-deterministic seed
 	std::mt19937 generator(rd()); // Mersenne Twister - a good random engine
 	NaiveBayesClassifier nbc(generator, skipUncertainValues);
-	investigateLambda(voters, generator, skipUncertainValues);
-	//std::vector<Voter*> trainingData;
-	//std::vector<Voter*> testingData;
+	
+	// UNCOMMENT to test lambda - note there are still weights_multiplier and noice_threshhold in the code
+	 /*investigateLambda(voters, generator, skipUncertainValues);
+	 return 0;*/
+	
+	std::vector<Voter*> trainingData;
+	std::vector<Voter*> testingData;
 
-	//splitInitialPopulationIntoClasses(voters, trainingData, testingData, generator);
-	//trainModel(nbc, voters); // train with the whole voters, so that we can learn the weights
-	//nbc.learnWeights();
-	//nbc.resetModel(); // reset the learning process but keep the weights
+	splitInitialPopulationIntoClasses(voters, trainingData, testingData, generator);
+	trainModel(nbc, voters); // train with the whole voters, so that we can learn the weights
+	nbc.learnWeights();
+	nbc.resetModel(); // reset the learning process but keep the weights
+	trainModel(nbc, trainingData); // we have learned with 80% of the population
 
-	//trainModel(nbc, trainingData); // we have learned with 80% of the population
+	double proportionOfCorrectlyGuessed = testModelOnData(nbc, trainingData);
+	print8020Result(proportionOfCorrectlyGuessed, true);
 
-	//
-	////nbc.calculateProportions(skipUncertainValues); - We calculate proportion lazily - just before testing!
-	//// And only if it is needed (the previous model has changed, a.k.a new samples have been seen)
+	// test with the testing set, since we reset the model afterwards
+	proportionOfCorrectlyGuessed = testModelOnData(nbc, testingData);
 
-	//double proportionOfCorrectlyGuessed = testModelOnData(nbc, trainingData);
-	//print8020Result(proportionOfCorrectlyGuessed, true);
+	applyAndShow10FoldCrossValidation(nbc, trainingData);
+	print8020Result(proportionOfCorrectlyGuessed, false);
 
-	//// test with the testing set, since we reset the model afterwards
-	//proportionOfCorrectlyGuessed = testModelOnData(nbc, testingData);
-	//
-	//applyAndShow10FoldCrossValidation(nbc, trainingData);
-	//
-	//print8020Result(proportionOfCorrectlyGuessed, false);
 
 	for (auto& voter : voters)
 		delete voter;
