@@ -6,22 +6,20 @@
 class ConditionalProbabilityTable
 {
 public:
+	static double LAPLACE_SMOOTHING_LAMBDA;
+	static bool SKIP_UNCERTAIN_VOTES;
+	static std::mt19937* GENERATOR;
+
 	ConditionalProbabilityTable();
 
-	static double LAPLACE_SMOOTHING_LAMBDA;
-
 	void addVoter(const Voter& voter, size_t characteristicsIndex);
-
-	// In the functions below, use the mt19937 engine to predict missing values by using Bernoulli trials
-	// Given the currently added frequencies (and uncertainties), calculate the proportions
-	void calculateProportions(bool skipUncertainVotes, std::mt19937& generator);
+	void resetTable();
 
 	// Tries to predict the feature value of a voter based on probabilities (Bernoulli trial)
-	bool guessIfVoterIsApproverOfFeature(const Voter& uncertainVoter, std::mt19937& generator) const;
+	bool guessIfVoterIsApproverOfFeature(const Voter& uncertainVoter);
 	
-	double probabilityForVoterToBe(bool toBeApprover) const;
-
-	void resetTable();
+	double probabilityForVoterToBe(bool toBeApprover);
+	
 private:
 
 	// Store the proportions so that after we finish adding all the training data, 
@@ -33,5 +31,8 @@ private:
 	int approvers;
 	int disapprovers;
 
+	// In the functions below, use the mt19937 engine to predict missing values by using Bernoulli trials
+	// Given the currently added frequencies (and uncertainties), calculate the proportions
+	void calculateProportions();
 	void calculateProportionsOnCertainAnswers(int approximatedApprovers, int approximatedDisapprovers);
 };

@@ -105,14 +105,14 @@ void trainModel(NaiveBayesClassifier& nbc, const std::vector<Voter*>& trainingDa
 		nbc.addVoter(*voter);
 }
 
-double testModelOnData(const NaiveBayesClassifier& nbc, const std::vector<Voter*>& data, bool skipUncertainVotes)
+double testModelOnData(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data)
 {
 	size_t guessedCorrectCount = 0;
 
 	for (const auto& voterPtr : data)
 	{
 		Voter voter = *voterPtr;
-		CategorizesAs predictedCategory = nbc.classifyVoter(voter, skipUncertainVotes);
+		CategorizesAs predictedCategory = nbc.classifyVoter(voter);
 		if (voter.isClassifiedCorrectly(predictedCategory))
 			guessedCorrectCount++;
 	}
@@ -149,18 +149,16 @@ double calculateStandardDeviation(const double accuracyPercentages[], int partit
 	return sqrt(variance);
 }
 
-void applyAndShow10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data, bool skipUncertainVotes)
+void apply10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data, size_t partitionsCount, double accuracyPercentages[], double& average, double& standardDeviation)
 {
-	std::cout << "10-Fold Cross-Validation Results:\n";
-
 	/* One could try to get partition size and try to fixate each partition stop and end - this however leads to
-	* unfair situation that the last partition intakes all the remainders with uneven division. My approach is to cycle 1:10
+	    unfair situation that the last partition intakes all the remainders with uneven division. My approach is to cycle 1:10
 		on each number and see if it is in the same class (as they have been randomized(shuffled) it is still the same if they are subsequent or have a jump of 10)
-	*/ 
-	static const size_t PARTITIONS = 10;
-	double accuracyPercentages[PARTITIONS]{};
+	*/
+
 	std::vector<Voter*> testingSamples;
-	for (size_t testingPartitionIndex = 0; testingPartitionIndex < PARTITIONS; testingPartitionIndex++)
+
+	for (size_t testingPartitionIndex = 0; testingPartitionIndex < partitionsCount; testingPartitionIndex++)
 	{
 		// Reset the model (learning data) and the testingSample (testing data)
 		nbc.resetModel();
@@ -168,20 +166,36 @@ void applyAndShow10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vec
 
 		for (size_t voterIndex = 0; voterIndex < data.size(); voterIndex++)
 		{
-			if (voterIndex % PARTITIONS == testingPartitionIndex)
+			if (voterIndex % partitionsCount == testingPartitionIndex)
 				testingSamples.push_back(data[voterIndex]);
 			else
 				nbc.addVoter(*data[voterIndex]);
 		}
 
-		nbc.calculateProportions(skipUncertainVotes);
-		accuracyPercentages[testingPartitionIndex] = testModelOnData(nbc, testingSamples, skipUncertainVotes);
+		accuracyPercentages[testingPartitionIndex] = testModelOnData(nbc, testingSamples);
+	}
+
+	average = calculateMean(accuracyPercentages, partitionsCount);
+	standardDeviation = calculateStandardDeviation(accuracyPercentages, partitionsCount, average);
+}
+
+void applyAndShow10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data)
+{
+	std::cout << "10-Fold Cross-Validation Results:\n";
+
+	
+	double average, standardDeviation;
+	average = standardDeviation = 0;
+	static const size_t PARTITIONS = 10;
+	double accuracyPercentages[PARTITIONS]{};
+	apply10FoldCrossValidation(nbc, data, PARTITIONS, accuracyPercentages, average, standardDeviation);
+	
+	for (size_t testingPartitionIndex = 0; testingPartitionIndex < PARTITIONS; testingPartitionIndex++)
+	{
 		std::cout << "   Accuracy Fold " << testingPartitionIndex + 1 << ": " << std::setprecision(DIGITS_TO_SHOW_AFTER_DECIMAL_DELIMETER) << std::fixed << accuracyPercentages[testingPartitionIndex] * 100 << "%\n";
 	}
 
-	double average = calculateMean(accuracyPercentages, PARTITIONS);
 	std::cout << "\n   Average Accuracy: " << std::setprecision(DIGITS_TO_SHOW_AFTER_DECIMAL_DELIMETER) << std::fixed << average * 100 << "%";
-
-	double standardDeviation = calculateStandardDeviation(accuracyPercentages, PARTITIONS, average);
 	std::cout << "\n   Standard Deviation: " << std::setprecision(DIGITS_TO_SHOW_AFTER_DECIMAL_DELIMETER) << std::fixed << standardDeviation * 100 << "%\n\n";
 }
+

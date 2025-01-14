@@ -130,6 +130,7 @@
     <ClCompile Include="src\class_probability_table.cpp" />
     <ClCompile Include="src\conditional_probability_table.cpp" />
     <ClCompile Include="src\helper_functions.cpp" />
+    <ClCompile Include="src\hyperparam_researcher.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\nbc.cpp" />
     <ClCompile Include="src\voter.cpp" />
@@ -139,6 +140,7 @@
     <ClInclude Include="headers\conditional_probability_table.h" />
     <ClInclude Include="headers\constants.h" />
     <ClInclude Include="headers\helper_functions.h" />
+    <ClInclude Include="headers\hyperparam_researcher.h" />
     <ClInclude Include="headers\nbc.h" />
     <ClInclude Include="headers\voter.h" />
   </ItemGroup>

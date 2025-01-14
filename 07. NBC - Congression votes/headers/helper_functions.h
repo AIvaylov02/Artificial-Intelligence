@@ -18,9 +18,10 @@ void splitInitialPopulationIntoClasses(const std::vector<Voter*>& voters, std::v
 void trainModel(NaiveBayesClassifier& nbc, const std::vector<Voter*>& trainingData);
 
 // Will return a number between [0, 1] based on the correct number of assumptions (classification) made
-double testModelOnData(const NaiveBayesClassifier& nbc, const std::vector<Voter*>& data, bool skipUncertainVotes);
+double testModelOnData(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data);
 void print8020Result(double proportionOfCorrectlyGuessed, bool isTrainingSet);
 
 double calculateMean(const double accuracyPercentages[], int partitions);
 double calculateStandardDeviation(const double accuracyPercentages[], int partitions, double mean);
-void applyAndShow10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data, bool skipUncertainVotes);
+void apply10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data, size_t partitionsCount, double accuracyPercentages[], double& average, double& standardDeviation);
+void applyAndShow10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data);

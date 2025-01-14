@@ -5,17 +5,14 @@
 class ClassProbabilityTable
 {
 public:
+	static double LAPLACE_SMOOTHING_LAMBDA;
 	ClassProbabilityTable();
 
-	static double LAPLACE_SMOOTHING_LAMBDA;
-
 	void addVoter(const Voter& voter);
-	// Given the currently added frequencies, calculate the proportions
-	void calculateProportions(); 
-
-	double probabilityForVoterToBe(bool toBeRepublican) const;
-
 	void resetTable();
+
+	double probabilityForVoterToBe(bool toBeRepublican);
+
 private:
 
 	int republicans;
@@ -25,4 +22,7 @@ private:
 	// we can calculate the probabilities for the classifier only once!
 	double republicansProportion;
 	double democratsProportion;
+
+	// Given the currently added frequencies, calculate the proportions
+	void calculateProportions();
 };

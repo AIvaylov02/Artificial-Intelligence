@@ -42,10 +42,10 @@ void ClassProbabilityTable::calculateProportions()
 	}
 }
 
-double ClassProbabilityTable::probabilityForVoterToBe(bool toBeRepublican) const
+double ClassProbabilityTable::probabilityForVoterToBe(bool toBeRepublican)
 {
 	if (republicansProportion == PROBABILITY_NOT_YET_CALCULATED)
-		return -1; // proportions need to be calculatedFirst
+		calculateProportions();
 
 	return toBeRepublican ? republicansProportion : democratsProportion;
 }
