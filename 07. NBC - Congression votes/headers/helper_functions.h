@@ -7,17 +7,20 @@
 #include <algorithm> // for shuffling
 #include <random> // random engine
 #include "../headers/nbc.h"
+#include <iomanip> // for formatted printing (up to 2 places after decimal separator)
 
 int getLinesOfFile(std::ifstream& inputFile);
 int loadVoteDataFromFile(const std::string& input, std::vector<Voter*>& voters);
 
+void addClassToTrainingAndTestingData(const std::vector<Voter*> classRepresentatives, std::vector<Voter*>& trainingData, std::vector<Voter*>& testingData);
 // Note that the generator must be non-constant as it needs to change its internal state to generate values
-void splitInitialPopulationIntoClasses(const std::vector<Voter*>& voters, std::vector<Voter*>& republicans, std::vector<Voter*>& democrats, std::mt19937& generator);
-void trainModel(NaiveBayesClassifier& nbc, const std::vector<Voter*>& republicans, const std::vector<Voter*>& democrats);
-
-
-size_t testModelOnDataSubset(const NaiveBayesClassifier& nbc, const std::vector<Voter*>& subsetToTest, size_t startIndexOfSubset, size_t subsetSize, bool skipUncertainVotes);
+void splitInitialPopulationIntoClasses(const std::vector<Voter*>& voters, std::vector<Voter*>& trainingData, std::vector<Voter*>& testingData, std::mt19937& generator);
+void trainModel(NaiveBayesClassifier& nbc, const std::vector<Voter*>& trainingData);
 
 // Will return a number between [0, 1] based on the correct number of assumptions (classification) made
-double testModelOnTrainingData(const NaiveBayesClassifier& nbc, const std::vector<Voter*>& republicans, const std::vector<Voter*>& democrats, bool skipUncertainVotes);
-double testModelOnTestData(const NaiveBayesClassifier& nbc, const std::vector<Voter*>& republicans, const std::vector<Voter*>& democrats, bool skipUncertainVotes);
+double testModelOnData(const NaiveBayesClassifier& nbc, const std::vector<Voter*>& data, bool skipUncertainVotes);
+void print8020Result(double proportionOfCorrectlyGuessed, bool isTrainingSet);
+
+double calculateMean(const double accuracyPercentages[], int partitions);
+double calculateStandardDeviation(const double accuracyPercentages[], int partitions, double mean);
+void applyAndShow10FoldCrossValidation(NaiveBayesClassifier& nbc, const std::vector<Voter*>& data, bool skipUncertainVotes);
