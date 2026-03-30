@@ -57,6 +57,12 @@ dlldata.c
 # Benchmark Results
 BenchmarkDotNet.Artifacts/
 
+# CMake and UNIX systems:
+# executables
+*.out
+# files within build dirs
+**/build/
+
 # .NET Core
 project.lock.json
 project.fragment.lock.json

@@ -1,5 +1,9 @@
 #include "../headers/board.h"
 
+#include <iostream>
+#include <stdlib.h> // srand
+#include <time.h> // time
+
 int main()
 {
 	srand((unsigned int)time(nullptr)); // will set a unique seed for the rand() function, to enable randomization on equal boards
@@ -24,9 +28,9 @@ int main()
 	Board board(humanMarking, machineMarking, humanIsFirst);
 
 	std::cout << "You will play Tic-Tac-Toe vs 'advanced' AI. On each of your turns you will be prompted to enter 2 numbers - row and col.\nGood luck!\n\n";
-	
+
 	board.printBoard();
-	while (board.gameHasEnded() == Board::GameState::ONGOING_GAME)
+	while (!board.hasGameEnded())
 	{
 		board.playTurn();
 		board.printBoard();

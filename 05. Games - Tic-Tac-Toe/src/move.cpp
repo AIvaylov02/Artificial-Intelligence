@@ -1,12 +1,26 @@
 #include "../headers/move.h"
-//#include <iostream>
 
-Move::Move(bool searchForGreaterMin)
-{
-	this->searchForGreaterMin = searchForGreaterMin;
-	value = searchForGreaterMin ? SHRT_MIN : SHRT_MAX;
-	futureBotWinPotential = SHRT_MAX;
-}
+#include <limits.h>
+#include <cstdlib> // rand
+
+#ifndef NDEBUG
+#include <iostream>
+#endif
+
+/*
+short value;
+	// Tie breaker between moves with the same maximin value. Bot will prioritize ones, which allow the biggest payoff if human makes a mistake on next turn
+	short futureBotWinPotential;
+	bool searchForGreaterMin;
+	std::vector<std::pair<short, short>> bestMoves;
+*/
+
+Move::Move(bool searchForGreaterMin) :
+	value(searchForGreaterMin ? SHRT_MIN : SHRT_MAX),
+	futureBotWinPotential(SHRT_MAX),
+	searchForGreaterMin(searchForGreaterMin)
+	// default vector initializer
+{}
 
 void Move::considerMove(short value, short row, short col, const Board& boardAfterMove)
 {
@@ -32,64 +46,54 @@ void Move::considerMove(short value, short row, short col, const Board& boardAft
 	}
 }
 
-void Move::terminateMoveSet(short value)
+std::pair <short, short> Move::pickBest() noexcept
 {
-	this->value = value;
-}
+	#ifndef NDEBUG
+	// From what best possible moves can the BOT choose from
+	std::cout << "Total of " << bestMoves.size() << " moves to choose from with:\n"
+	<<"\theuristic value (optimal opponent) =  " << value << '\n'
+	<< "\tpotentialToWin (suboptimal / trolling opponent) = " << futureBotWinPotential << "\n\n";
 
-std::pair <short, short> Move::pickBest()
-{
-	// Uncomment section to see the best possible moves the bot choose from
+	for (const auto& [row, col] : bestMoves)
+		std::cout << "\tRow: " << row << " col: " << col << '\n';
+	#endif
 
-	/*std::cout << "Total of ";
-	std::cout << bestMoves.size();
-	std::cout << " moves to choose from with heuristic value ";
-	std::cout << value << '\n';
-	std::cout << "and potentialToWin" << futureBotWinPotential << '\n';
-	for (auto& i : bestMoves)
-	{
-		std::cout << "Row: ";
-		std::cout << i.first;
-		std::cout << " col: ";
-		std::cout << i.second;
-		std::cout << '\n';
-	}*/
-
-	int index = rand() % bestMoves.size();
+	size_t index = rand() % bestMoves.size();
 	return bestMoves[index];
-}
-
-short Move::getValue() const
-{
-	return value;
 }
 
 void Move::updateCurrentBestMove(short value, short row, short col, const Board& boardAfterMove)
 {
-	bestMoves.clear(); // remove all old moves we considered as we have a better one
+	// Remove all old moves we considered, as we have a better one
+	bestMoves.clear();
 	this->value = value;
-	// MINIMAX IS STILL EXPENSIVE ON TURNS 1,2 but the reverse doesn't give any valuable information, so on turn 1 we play center, on turn 2 one of the alpha beta pruned turns (they are equal)
-	if (boardAfterMove.getTurn() > 2) // only starting from turn 3 can we see potential in winning, so we should evaluate with miniMax starting from turn 3 for the optimistic heuristic
+
+	/* MINIMAX IS STILL EXPENSIVE ON TURNS 1,2 but the reverse doesn't give any valuable information during either of them.
+	So on turn 1 we play center, on turn 2 one of the alpha beta pruned turns (they are equally viable if a second heuristic was played on them, but that would be computationally heavy!)
+	Only starting from turn 3 can a potential win be seen, so evaluate with miniMax starting from turn 3 for the optimistic heuristic
+	*/
+	if (boardAfterMove.getTurn() > TURN_AFTER_WHICH_OPTIMISTIC_MINIMAX_IS_REASONABLE)
 		this->futureBotWinPotential = Bot::reverseMiniMax(boardAfterMove);
+
 	bestMoves.emplace_back(row, col);
 }
 
 void Move::considerMoveByFutureWinningsAfterValueTie(short row, short col, const Board& boardAfterMove)
 {
-	if (boardAfterMove.getTurn() > 2) // only starting from turn 3 can we see potential in winning, so we should evaluate with miniMax starting from turn 3 for the optimistic heuristic
+	// Only starting from turn 3 can a potential win be seen, so evaluate with miniMax starting from turn 3 for the optimistic heuristic
+	if (boardAfterMove.getTurn() > TURN_AFTER_WHICH_OPTIMISTIC_MINIMAX_IS_REASONABLE)
 	{
 		short newMovePotentialForFutureBotWin = Bot::reverseMiniMax(boardAfterMove);
 		if (newMovePotentialForFutureBotWin > this->futureBotWinPotential)
-			return; // we have a guaranteed worse draw than the currently added ones
+			return; // Guaranteed worse play than current one
 
-
-		// the current draw is better than the other ones, remove the others
+		// The current play is better than the previous ones, remove the others
 		if (newMovePotentialForFutureBotWin < this->futureBotWinPotential)
 		{
 			bestMoves.clear();
 			this->futureBotWinPotential = newMovePotentialForFutureBotWin;
 		}
 	}
-	// if the turn is first or second we, should just add the equiviallent move without asking
+
 	bestMoves.emplace_back(row, col);
 }

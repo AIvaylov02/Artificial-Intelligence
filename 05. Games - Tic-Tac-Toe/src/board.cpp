@@ -1,37 +1,49 @@
 #include "../headers/board.h"
 
-Board::Board(char humanMarking, char machineMarking, bool humanIsFirst)
+#include <iostream>
+#include <limits>
+#include <cassert>
+
+/*
+std::array<std::array<char, BOARD_SIZE>, BOARD_SIZE> board;
+	mutable GameState gameState; // Since the state won't be calculated after each action, but before each next player turn!
+
+	char humanSymbol;
+	char machineSymbol;
+
+	bool humanOnTurn;
+	unsigned short turn;
+*/
+
+Board::Board(char humanMarking, char machineMarking, bool humanIsFirst) noexcept :
+	gameState(GameState::ONGOING_GAME),
+	humanSymbol(humanMarking),
+	machineSymbol(machineMarking),
+	humanOnTurn(humanIsFirst),
+	turn(0)
 {
-	board.resize(BOARD_SIZE);
 	for (size_t row = 0; row < BOARD_SIZE; row++)
-	{
-		board[row].resize(BOARD_SIZE);
 		for (size_t col = 0; col < BOARD_SIZE; col++)
 			board[row][col] = EMPTY;
-	}
-
-	humanSymbol = humanMarking;
-	machineSymbol = machineMarking;
-	humanOnTurn = humanIsFirst;
-	turn = 0;
-	gameState = GameState::ONGOING_GAME;
 }
 
-Board::Board(const Board& other, short row, short col, short symbolToPlace)
+Board::Board(const Board& other, short row, short col, char symbolToPlace) noexcept :
+	board(other.board),
+	gameState(other.gameState),
+	humanSymbol(other.humanSymbol),
+	machineSymbol(other.machineSymbol),
+	humanOnTurn(!other.humanOnTurn),
+	turn(other.turn + 1)
 {
-	board = other.board;
-	// row and col are presumed inside borders
-	board[row][col] = symbolToPlace;
-	humanSymbol = other.humanSymbol;
-	machineSymbol = other.machineSymbol;
+	assert(row >= 0 && row < 3 && col >= 0 && col < 3);
 
-	humanOnTurn = !other.humanOnTurn;
-	turn = other.turn + 1;
-	gameState = GameState::ONGOING_GAME; // otherwise we get returned if no default value specified
-	gameState = gameHasEnded(); // let the state figure itself
+	board[row][col] = symbolToPlace;
+
+	// The value was first initialized from the prior board (no value initialized = garbage value). Now recalculate it to see if the game has finished!
+	getGameState();
 }
 
-bool Board::isMovePossible(int row, int col) const
+bool Board::isMovePossible(int row, int col) const noexcept
 {
 	if (row >= BOARD_SIZE || row < 0 || col >= BOARD_SIZE || col < 0) // outside of borders
 		return false;
@@ -48,6 +60,11 @@ void Board::playTurn()
 		while (!playTurn(row, col))
 		{
 			std::cout << "Invalid row, col entered - please specify an empty cell\n";
+
+			// Key point - if invalid input is provided by user, the cin state will get set to garbage value. Reset the state and skip the invalid elements!
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
 			promptHumanToEnterCoordinates(row, col);
 		}
 	}
@@ -58,30 +75,31 @@ void Board::playTurn()
 	}
 }
 
-Board::GameState Board::gameHasEnded()
+GameState Board::getGameState() const noexcept
 {
-	if (gameState != ONGOING_GAME)
-		return gameState; // the game has already ended, no need to check again
+	// It has already ended, 100%
+	if (gameState != GameState::ONGOING_GAME)
+		return gameState;
+
+	// It may not be calculated still!
 
 	if (turn < MINIMUM_TURNS_NEEDED_FOR_WIN)
-		return ONGOING_GAME;
+		return GameState::ONGOING_GAME;
 
 	if (doesParticipantWin())
-		gameState = PLAYER_WINS;
+		gameState = GameState::PLAYER_WINS;
 	else if (doesParticipantWin(false))
-		gameState = BOT_WINS;
-	else if (turn == MAXIMUM_GAME_TURNS) // the board is filled, stop the game
-		gameState = DRAW;
-	// else ongoing
-
+		gameState = GameState::BOT_WINS;
+	else if (turn == MAXIMUM_GAME_TURNS) // the board is filled at all positions, stop the game
+		gameState = GameState::DRAW;
+	else
+		gameState = GameState::ONGOING_GAME;
 	return gameState;
 }
 
-void Board::printBoard() const
+void Board::printBoard() const noexcept
 {
-	static const short BARS = BOARD_SIZE + 1;
-	static const short TOTAL = BOARD_SIZE + BARS;
-	static const unsigned char BORDER_COL_SYMBOL = '|';
+	constexpr unsigned char BORDER_COL_SYMBOL = '|';
 
 	printEndRow();
 	for (short i = 0; i < BOARD_SIZE; i++)
@@ -97,7 +115,7 @@ void Board::printBoard() const
 	std::cout << '\n';
 }
 
-void Board::printPlainBoard() const
+void Board::printPlainBoard() const noexcept
 {
 	for (short i = 0; i < BOARD_SIZE; i++)
 	{
@@ -109,17 +127,17 @@ void Board::printPlainBoard() const
 	}
 }
 
-void Board::printGameResult() const
+void Board::printGameResult() const noexcept
 {
 	switch (gameState)
 	{
-	case DRAW:
+	case GameState::DRAW:
 		std::cout << "The game concluded with a draw between contestants!\n";
 		break;
-	case PLAYER_WINS:
+	case GameState::PLAYER_WINS:
 		std::cout << "The player has won within " << turn << " turns. Congratulations!\n";
 		break;
-	case BOT_WINS:
+	case GameState::BOT_WINS:
 		std::cout << "The BOT has won within " << turn << " turns. Better luck next time!\n";
 		break;
 	default:
@@ -127,60 +145,29 @@ void Board::printGameResult() const
 	}
 }
 
-char Board::getHumanSymbol() const
-{
-	return humanSymbol;
-}
-
-char Board::getMachineSymbol() const
-{
-	return machineSymbol;
-}
-
-short Board::getTurn() const
-{
-	return turn;
-}
-
-
-
-
-
-bool Board::playTurn(int row, int col)
+bool Board::playTurn(int row, int col) noexcept
 {
 	if (!isMovePossible(row, col))
 		return false;
 
-	if (humanOnTurn)
-	{
-		board[row][col] = humanSymbol;
-		humanOnTurn = false;
-	}
-	else
-	{
-		board[row][col] = machineSymbol;
-		humanOnTurn = true;
-	}
+	board[row][col] = humanOnTurn ? humanSymbol : machineSymbol;
+	humanOnTurn = !humanOnTurn;
 	turn++;
 	return true;
 }
 
-bool Board::doesParticipantWin(bool checkForHuman) const
+bool Board::doesParticipantWin(bool checkForHuman) const noexcept
 {
-	char contestantSymbol = machineSymbol;
-	if (checkForHuman)
-		contestantSymbol = humanSymbol;
+	char contestantSymbol = checkForHuman ? humanSymbol : machineSymbol;
 
-	bool participantWins = doesParticipantWinByRow(contestantSymbol);
-	if (participantWins)
+	if (doesParticipantWinByRow(contestantSymbol))
 		return true;
-	participantWins = doesParticipantWinByColumn(contestantSymbol);
-	if (participantWins)
+	if (doesParticipantWinByColumn(contestantSymbol))
 		return true;
 	return doesParticipantWinByDiagonal(contestantSymbol);
 }
 
-bool Board::doesParticipantWinByRow(char contestantSymbol) const
+bool Board::doesParticipantWinByRow(char contestantSymbol) const noexcept
 {
 	bool participantWins;
 	for (short row = 0; row < BOARD_SIZE; row++)
@@ -201,7 +188,7 @@ bool Board::doesParticipantWinByRow(char contestantSymbol) const
 	return false;
 }
 
-bool Board::doesParticipantWinByColumn(char contestantSymbol) const
+bool Board::doesParticipantWinByColumn(char contestantSymbol) const noexcept
 {
 	bool participantWins;
 	for (short col = 0; col < BOARD_SIZE; col++)
@@ -222,7 +209,7 @@ bool Board::doesParticipantWinByColumn(char contestantSymbol) const
 	return false;
 }
 
-bool Board::doesParticipantWinByDiagonal(char contestantSymbol) const
+bool Board::doesParticipantWinByDiagonal(char contestantSymbol) const noexcept
 {
 	bool participantWins = true;
 	// the direct/main diagonal
@@ -250,9 +237,7 @@ bool Board::doesParticipantWinByDiagonal(char contestantSymbol) const
 	return participantWins;
 }
 
-
-
-void Board::printEndRow() const
+void Board::printEndRow() const noexcept
 {
 	static const short BARS = BOARD_SIZE + 1;
 	static const short TOTAL = BOARD_SIZE + BARS;
@@ -264,7 +249,7 @@ void Board::printEndRow() const
 	std::cout << '\n';
 }
 
-void Board::promptHumanToEnterCoordinates(short& row, short& col) const
+void Board::promptHumanToEnterCoordinates(short& row, short& col) const noexcept
 {
 	std::cout << "Enter row number    - {1, 2, 3} : ";
 	std::cin >> row;
@@ -275,7 +260,7 @@ void Board::promptHumanToEnterCoordinates(short& row, short& col) const
 	col--;
 }
 
-
+// TODO: Since the cyclic dependency is not yet handled, the below function cannot be inlined in the header :(
 std::pair<short, short> Board::generateBotTurn()
 {
 	return Bot::generateBotTurn(*this);

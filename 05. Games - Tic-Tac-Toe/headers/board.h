@@ -1,47 +1,52 @@
 #pragma once
-#include <vector>
-#include <iostream>
+
+#ifndef BOARD_H
+#define BOARD_H
+
+#include "game_state.h"
 #include "move.h"
+#include "bot.h"
+
+#include <array>
 
 class Move;
+class Bot; // TODO - refactor the design, so that Board doesn't know about Bot
 
 class Board
 {
 public:
-	Board(char humanMarking, char machineSymbol, bool humanIsFirst);
-	Board(const Board& other, short row, short col, short symbolToPlace);
+	// The constructor and nextBoard ctor are noexcept, since std::array for no-throwable types is noexcept
 
-	static const short BOARD_SIZE = 3;
-	static const short MINIMUM_TURNS_NEEDED_FOR_WIN = 5;
-	static const short MAXIMUM_GAME_TURNS = 9;
-	static const char EMPTY = ' ';
+	Board(char humanMarking, char machineSymbol, bool humanIsFirst) noexcept;
+	Board(const Board& other, short row, short col, char symbolToPlace) noexcept;
 
-	static const enum GameState
-	{
-		BOT_WINS = -1,
-		DRAW,
-		PLAYER_WINS,
-		ONGOING_GAME
-	};
-	
-	bool isMovePossible(int row, int col) const;
-	// cycles between player (prompts for input row,col) and bot (minimax)
+	// No reason to allow copying of boards or copy assignment!
+	Board(const Board& other) = delete;
+	Board& operator=(const Board& other) = delete;
+
+	static constexpr short BOARD_SIZE = 3;
+	static constexpr short MINIMUM_TURNS_NEEDED_FOR_WIN = 5;
+	static constexpr short MAXIMUM_GAME_TURNS = 9;
+	static constexpr char EMPTY = ' ';
+
+	bool isMovePossible(int row, int col) const noexcept;
+	// Cycles between player (prompts for input row,col) and bot (minimax)
 	void playTurn();
 
-	GameState gameHasEnded();
+	inline bool hasGameEnded() const noexcept;
+	GameState getGameState() const noexcept; // GameState is enum so return copy is cheap!
 
-	void printBoard() const;
-	void printPlainBoard() const;
-	void printGameResult() const;
+	void printBoard() const noexcept;
+	void printPlainBoard() const noexcept;
+	void printGameResult() const noexcept;
 
-	char getHumanSymbol() const;
-	char getMachineSymbol() const;
-	short getTurn() const;
+	inline char getHumanSymbol() const noexcept;
+	inline char getMachineSymbol() const noexcept;
+	inline short getTurn() const noexcept;
 
 private:
-
-	std::vector<std::vector<char>> board;
-	GameState gameState;
+	std::array<std::array<char, BOARD_SIZE>, BOARD_SIZE> board;
+	mutable GameState gameState; // Since the state won't be calculated after each action, but before each next player turn!
 
 	char humanSymbol;
 	char machineSymbol;
@@ -49,41 +54,38 @@ private:
 	bool humanOnTurn;
 	unsigned short turn;
 
-	bool playTurn(int row, int col);
+	bool playTurn(int row, int col) noexcept;
 
-	bool doesParticipantWin(bool checkForHuman = true) const;
-	bool doesParticipantWinByRow(char contestantSymbol) const;
-	bool doesParticipantWinByColumn(char contestantSymbol) const;
-	bool doesParticipantWinByDiagonal(char contestantSymbol) const;
+	bool doesParticipantWin(bool checkForHuman = true) const noexcept;
+	bool doesParticipantWinByRow(char contestantSymbol) const noexcept;
+	bool doesParticipantWinByColumn(char contestantSymbol) const noexcept;
+	bool doesParticipantWinByDiagonal(char contestantSymbol) const noexcept;
 
-	void printEndRow() const;
-	void promptHumanToEnterCoordinates(short& row, short& col) const;
+	void printEndRow() const noexcept;
+	void promptHumanToEnterCoordinates(short& row, short& col) const noexcept;
 
 	// delegates the AI work to BOT class
-	std::pair<short, short> generateBotTurn();
+	inline std::pair<short, short> generateBotTurn();
 };
 
-
-
-static class Bot
+inline bool Board::hasGameEnded() const noexcept
 {
-public:
+	return getGameState() != GameState::ONGOING_GAME;
+}
 
-	// Invokes MiniMax algorithm
-	static std::pair<short, short> generateBotTurn(Board& board);
+inline char Board::getHumanSymbol() const noexcept
+{
+	return humanSymbol;
+}
 
-	// Gets the best possible move for the bot made by human on the current board (Evaluates human's worst possible move - used in tiebrakers between equal bot moves)
-	static short reverseMiniMax(const Board& board);
+inline char Board::getMachineSymbol() const noexcept
+{
+	return machineSymbol;
+}
 
-private:
-	static void updateFinishedGameMoveHeuristic(Move& bestMove, Board::GameState gameState, short turn);
+inline short Board::getTurn() const noexcept
+{
+	return turn;
+}
 
-
-	static short maximize(Board& board, Move& bestMove, short alpha, short beta, bool useAlphaBeta, bool simulateHumanTurn = false);
-	// pass alpha and beta by reference in order to update all alpha beta siblings - we pass alpha beta by value in minimize/maximize in order not to indulge in other branches
-	static bool updateBestMoveWithMinimalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, short& alpha, short& beta, bool useAlphaBeta, bool simulateHumanTurn);
-	
-	static short minimize(Board& board, Move& bestMove, short alpha, short beta, bool useAlphaBeta, bool simulateHumanTurn = false);
-	// boolean in order to tell alpha-beta pruning if pruning has been made and to stop traversing children of this branch
-	static bool updateBestMoveWithMaximalChild(Board& board, short row, short col, char symbolToPlace, Move& bestMove, short& alpha, short& beta, bool useAlphaBeta, bool simulateHumanTurn);
-};
+#endif
